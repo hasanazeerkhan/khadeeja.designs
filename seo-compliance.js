@@ -36,7 +36,7 @@ const CFG = {
   noindexPaths: ['/thankyou/', '/privacy/', '/product/', '/404.html'],
   skipDirs: new Set(['node_modules', '.git', '.github', 'scripts', 'tools', 'dist']),
   staleBlogDays: 60,
-  maxImageKB: 500,
+  maxImageKB: 200, // full-size design WebP (about 1250px wide)
 };
 
 /* ------------------------------------------------------------------ plumbing */
@@ -274,6 +274,9 @@ if (on('products')) {
     if (typeof j.customerSuppliesBlouse !== 'boolean') err('products', 'pricing-scope-missing', w, 'product.json missing boolean "customerSuppliesBlouse"');
     if (j.category && !CFG.categories.includes(j.category)) err('products', 'category', w, `category "${j.category}" not in ${CFG.categories.join('/')}`);
     if (!Array.isArray(j.images) || !j.images.length) err('products', 'images', w, 'product.json "images" is empty');
+    else if (!Array.isArray(j.imageAlts) || j.imageAlts.length !== j.images.length || j.imageAlts.some((a) => typeof a !== 'string' || a.trim().length < 20)) {
+      err('products', 'image-alts', w, 'product.json needs "imageAlts": one specific alt (colour, garment, view, technique) per entry in "images"');
+    }
     if (!listedIds.has(folder)) err('products', 'not-in-index', w, `"${folder}" is not listed in ${CFG.productsDir}/index.json`);
 
     const price = priceOf(j);
@@ -326,7 +329,8 @@ if (on('products')) {
     if (!priceTokens(pdesc).includes(price)) err('products', 'meta-price', w, `meta description must state the listed price (${inr(price)})`);
     const ptitle = (page.html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '';
     if (j.title && !squash(ptitle).toLowerCase().includes(String(j.title).replace(/\s+blouse$/i, '').toLowerCase())) warn('products', 'title-name', w, 'page title does not contain the design name');
-    if (j.imageAlt && !page.clean.includes(j.imageAlt.slice(0, 40))) warn('products', 'alt-text', w, 'hero image alt does not match product.json imageAlt');
+    const heroAlt = (Array.isArray(j.imageAlts) && j.imageAlts[0]) || j.imageAlt;
+    if (heroAlt && !page.clean.includes(heroAlt.slice(0, 40))) warn('products', 'alt-text', w, 'hero image alt does not match product.json imageAlts[0]');
 
     const ld = jsonLd(page.html);
     const pn = ld.nodes.find((n) => typeOf(n).includes('Product'));
@@ -462,6 +466,7 @@ if (on('a11y')) {
   for (const p of pages) {
     for (const t of p.clean.match(/<img\b[^>]*>/gi) || []) {
       if (attr(t, 'alt') === null) err('a11y', 'img-alt', p.url, `<img> without alt: ${(attr(t, 'src') || '').slice(-50)}`);
+      if (attr(t, 'width') === null || attr(t, 'height') === null) warn('a11y', 'img-size', p.url, `<img> without width/height (layout shift): ${(attr(t, 'src') || '').slice(-50)}`);
     }
     for (const m of p.clean.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/gi)) {
       const label = squash(m[2].replace(/<[^>]+>/g, ' '));

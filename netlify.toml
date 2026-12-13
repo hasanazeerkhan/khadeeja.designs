@@ -159,6 +159,639 @@
   to = "/explore/designs/midnight-grace/"
   status = 301
 
+# design-image-redirects:start
+# Old design image URLs (renamed to <id>-aari-blouse-<view> in Dec 2026). Keep them: old links and image-search results still point here.
+[[redirects]]
+  from = "/explore/designs/bridal-royal-zardosi/khadeeja_designs_bridal_royal_zardosi_blouse_back_240w.webp"
+  to = "/explore/designs/bridal-royal-zardosi/bridal-royal-zardosi-aari-blouse-back_240w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/bridal-royal-zardosi/khadeeja_designs_bridal_royal_zardosi_blouse_back_360w.webp"
+  to = "/explore/designs/bridal-royal-zardosi/bridal-royal-zardosi-aari-blouse-back_360w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/bridal-royal-zardosi/khadeeja_designs_bridal_royal_zardosi_blouse_back_480w.webp"
+  to = "/explore/designs/bridal-royal-zardosi/bridal-royal-zardosi-aari-blouse-back_480w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/bridal-royal-zardosi/khadeeja_designs_bridal_royal_zardosi_blouse_back_720w.webp"
+  to = "/explore/designs/bridal-royal-zardosi/bridal-royal-zardosi-aari-blouse-back_720w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/bridal-royal-zardosi/khadeeja_designs_bridal_royal_zardosi_blouse_back_960w.webp"
+  to = "/explore/designs/bridal-royal-zardosi/bridal-royal-zardosi-aari-blouse-back_960w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/bridal-royal-zardosi/khadeeja_designs_bridal_royal_zardosi_blouse_back.png"
+  to = "/explore/designs/bridal-royal-zardosi/bridal-royal-zardosi-aari-blouse-back.png"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/bridal-royal-zardosi/khadeeja_designs_bridal_royal_zardosi_blouse_back.webp"
+  to = "/explore/designs/bridal-royal-zardosi/bridal-royal-zardosi-aari-blouse-back.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/bridal-royal-zardosi/khadeeja_designs_bridal_royal_zardosi_blouse_front_240w.webp"
+  to = "/explore/designs/bridal-royal-zardosi/bridal-royal-zardosi-aari-blouse-front_240w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/bridal-royal-zardosi/khadeeja_designs_bridal_royal_zardosi_blouse_front_360w.webp"
+  to = "/explore/designs/bridal-royal-zardosi/bridal-royal-zardosi-aari-blouse-front_360w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/bridal-royal-zardosi/khadeeja_designs_bridal_royal_zardosi_blouse_front_480w.webp"
+  to = "/explore/designs/bridal-royal-zardosi/bridal-royal-zardosi-aari-blouse-front_480w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/bridal-royal-zardosi/khadeeja_designs_bridal_royal_zardosi_blouse_front_720w.webp"
+  to = "/explore/designs/bridal-royal-zardosi/bridal-royal-zardosi-aari-blouse-front_720w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/bridal-royal-zardosi/khadeeja_designs_bridal_royal_zardosi_blouse_front_960w.webp"
+  to = "/explore/designs/bridal-royal-zardosi/bridal-royal-zardosi-aari-blouse-front_960w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/bridal-royal-zardosi/khadeeja_designs_bridal_royal_zardosi_blouse_front_card.webp"
+  to = "/explore/designs/bridal-royal-zardosi/bridal-royal-zardosi-aari-blouse-front_card.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/bridal-royal-zardosi/khadeeja_designs_bridal_royal_zardosi_blouse_front.png"
+  to = "/explore/designs/bridal-royal-zardosi/bridal-royal-zardosi-aari-blouse-front.png"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/bridal-royal-zardosi/khadeeja_designs_bridal_royal_zardosi_blouse_front.webp"
+  to = "/explore/designs/bridal-royal-zardosi/bridal-royal-zardosi-aari-blouse-front.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/emerald-jhumka-elegance/khadeeja_designs_emerald_jhumka_elegance_front_240w.webp"
+  to = "/explore/designs/emerald-jhumka-elegance/emerald-jhumka-elegance-aari-blouse-front_240w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/emerald-jhumka-elegance/khadeeja_designs_emerald_jhumka_elegance_front_360w.webp"
+  to = "/explore/designs/emerald-jhumka-elegance/emerald-jhumka-elegance-aari-blouse-front_360w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/emerald-jhumka-elegance/khadeeja_designs_emerald_jhumka_elegance_front_480w.webp"
+  to = "/explore/designs/emerald-jhumka-elegance/emerald-jhumka-elegance-aari-blouse-front_480w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/emerald-jhumka-elegance/khadeeja_designs_emerald_jhumka_elegance_front_720w.webp"
+  to = "/explore/designs/emerald-jhumka-elegance/emerald-jhumka-elegance-aari-blouse-front_720w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/emerald-jhumka-elegance/khadeeja_designs_emerald_jhumka_elegance_front_960w.webp"
+  to = "/explore/designs/emerald-jhumka-elegance/emerald-jhumka-elegance-aari-blouse-front_960w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/emerald-jhumka-elegance/khadeeja_designs_emerald_jhumka_elegance_front_card.webp"
+  to = "/explore/designs/emerald-jhumka-elegance/emerald-jhumka-elegance-aari-blouse-front_card.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/emerald-jhumka-elegance/khadeeja_designs_emerald_jhumka_elegance_front.png"
+  to = "/explore/designs/emerald-jhumka-elegance/emerald-jhumka-elegance-aari-blouse-front.png"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/emerald-jhumka-elegance/khadeeja_designs_emerald_jhumka_elegance_front.webp"
+  to = "/explore/designs/emerald-jhumka-elegance/emerald-jhumka-elegance-aari-blouse-front.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/emerald-jhumka-elegance/khadeeja_designs_emerald_jhumka_embroidered_blouse_back_240w.webp"
+  to = "/explore/designs/emerald-jhumka-elegance/emerald-jhumka-elegance-aari-blouse-back_240w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/emerald-jhumka-elegance/khadeeja_designs_emerald_jhumka_embroidered_blouse_back_360w.webp"
+  to = "/explore/designs/emerald-jhumka-elegance/emerald-jhumka-elegance-aari-blouse-back_360w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/emerald-jhumka-elegance/khadeeja_designs_emerald_jhumka_embroidered_blouse_back_480w.webp"
+  to = "/explore/designs/emerald-jhumka-elegance/emerald-jhumka-elegance-aari-blouse-back_480w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/emerald-jhumka-elegance/khadeeja_designs_emerald_jhumka_embroidered_blouse_back_720w.webp"
+  to = "/explore/designs/emerald-jhumka-elegance/emerald-jhumka-elegance-aari-blouse-back_720w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/emerald-jhumka-elegance/khadeeja_designs_emerald_jhumka_embroidered_blouse_back_960w.webp"
+  to = "/explore/designs/emerald-jhumka-elegance/emerald-jhumka-elegance-aari-blouse-back_960w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/emerald-jhumka-elegance/khadeeja_designs_emerald_jhumka_embroidered_blouse_back.png"
+  to = "/explore/designs/emerald-jhumka-elegance/emerald-jhumka-elegance-aari-blouse-back.png"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/emerald-jhumka-elegance/khadeeja_designs_emerald_jhumka_embroidered_blouse_back.webp"
+  to = "/explore/designs/emerald-jhumka-elegance/emerald-jhumka-elegance-aari-blouse-back.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/magenta-midnight-bloom/khadeeja_designs_magenta_midnight_bloom_back_240w.webp"
+  to = "/explore/designs/magenta-midnight-bloom/magenta-midnight-bloom-aari-blouse-back_240w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/magenta-midnight-bloom/khadeeja_designs_magenta_midnight_bloom_back_360w.webp"
+  to = "/explore/designs/magenta-midnight-bloom/magenta-midnight-bloom-aari-blouse-back_360w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/magenta-midnight-bloom/khadeeja_designs_magenta_midnight_bloom_back_480w.webp"
+  to = "/explore/designs/magenta-midnight-bloom/magenta-midnight-bloom-aari-blouse-back_480w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/magenta-midnight-bloom/khadeeja_designs_magenta_midnight_bloom_back_720w.webp"
+  to = "/explore/designs/magenta-midnight-bloom/magenta-midnight-bloom-aari-blouse-back_720w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/magenta-midnight-bloom/khadeeja_designs_magenta_midnight_bloom_back_960w.webp"
+  to = "/explore/designs/magenta-midnight-bloom/magenta-midnight-bloom-aari-blouse-back_960w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/magenta-midnight-bloom/khadeeja_designs_magenta_midnight_bloom_back.png"
+  to = "/explore/designs/magenta-midnight-bloom/magenta-midnight-bloom-aari-blouse-back.png"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/magenta-midnight-bloom/khadeeja_designs_magenta_midnight_bloom_back.webp"
+  to = "/explore/designs/magenta-midnight-bloom/magenta-midnight-bloom-aari-blouse-back.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/magenta-midnight-bloom/khadeeja_designs_magenta_midnight_bloom_front_240w.webp"
+  to = "/explore/designs/magenta-midnight-bloom/magenta-midnight-bloom-aari-blouse-front_240w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/magenta-midnight-bloom/khadeeja_designs_magenta_midnight_bloom_front_360w.webp"
+  to = "/explore/designs/magenta-midnight-bloom/magenta-midnight-bloom-aari-blouse-front_360w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/magenta-midnight-bloom/khadeeja_designs_magenta_midnight_bloom_front_480w.webp"
+  to = "/explore/designs/magenta-midnight-bloom/magenta-midnight-bloom-aari-blouse-front_480w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/magenta-midnight-bloom/khadeeja_designs_magenta_midnight_bloom_front_720w.webp"
+  to = "/explore/designs/magenta-midnight-bloom/magenta-midnight-bloom-aari-blouse-front_720w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/magenta-midnight-bloom/khadeeja_designs_magenta_midnight_bloom_front_960w.webp"
+  to = "/explore/designs/magenta-midnight-bloom/magenta-midnight-bloom-aari-blouse-front_960w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/magenta-midnight-bloom/khadeeja_designs_magenta_midnight_bloom_front_card.webp"
+  to = "/explore/designs/magenta-midnight-bloom/magenta-midnight-bloom-aari-blouse-front_card.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/magenta-midnight-bloom/khadeeja_designs_magenta_midnight_bloom_front.png"
+  to = "/explore/designs/magenta-midnight-bloom/magenta-midnight-bloom-aari-blouse-front.png"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/magenta-midnight-bloom/khadeeja_designs_magenta_midnight_bloom_front.webp"
+  to = "/explore/designs/magenta-midnight-bloom/magenta-midnight-bloom-aari-blouse-front.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-gold-vine/khadeeja_designs_midnight_gold_vine_aari_blouse_back_240w.webp"
+  to = "/explore/designs/midnight-gold-vine/midnight-gold-vine-aari-blouse-back_240w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-gold-vine/khadeeja_designs_midnight_gold_vine_aari_blouse_back_360w.webp"
+  to = "/explore/designs/midnight-gold-vine/midnight-gold-vine-aari-blouse-back_360w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-gold-vine/khadeeja_designs_midnight_gold_vine_aari_blouse_back_480w.webp"
+  to = "/explore/designs/midnight-gold-vine/midnight-gold-vine-aari-blouse-back_480w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-gold-vine/khadeeja_designs_midnight_gold_vine_aari_blouse_back_720w.webp"
+  to = "/explore/designs/midnight-gold-vine/midnight-gold-vine-aari-blouse-back_720w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-gold-vine/khadeeja_designs_midnight_gold_vine_aari_blouse_back_960w.webp"
+  to = "/explore/designs/midnight-gold-vine/midnight-gold-vine-aari-blouse-back_960w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-gold-vine/khadeeja_designs_midnight_gold_vine_aari_blouse_back.png"
+  to = "/explore/designs/midnight-gold-vine/midnight-gold-vine-aari-blouse-back.png"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-gold-vine/khadeeja_designs_midnight_gold_vine_aari_blouse_back.webp"
+  to = "/explore/designs/midnight-gold-vine/midnight-gold-vine-aari-blouse-back.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-gold-vine/khadeeja_designs_midnight_gold_vine_aari_blouse_front_240w.webp"
+  to = "/explore/designs/midnight-gold-vine/midnight-gold-vine-aari-blouse-front_240w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-gold-vine/khadeeja_designs_midnight_gold_vine_aari_blouse_front_360w.webp"
+  to = "/explore/designs/midnight-gold-vine/midnight-gold-vine-aari-blouse-front_360w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-gold-vine/khadeeja_designs_midnight_gold_vine_aari_blouse_front_480w.webp"
+  to = "/explore/designs/midnight-gold-vine/midnight-gold-vine-aari-blouse-front_480w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-gold-vine/khadeeja_designs_midnight_gold_vine_aari_blouse_front_720w.webp"
+  to = "/explore/designs/midnight-gold-vine/midnight-gold-vine-aari-blouse-front_720w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-gold-vine/khadeeja_designs_midnight_gold_vine_aari_blouse_front_960w.webp"
+  to = "/explore/designs/midnight-gold-vine/midnight-gold-vine-aari-blouse-front_960w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-gold-vine/khadeeja_designs_midnight_gold_vine_aari_blouse_front_card.webp"
+  to = "/explore/designs/midnight-gold-vine/midnight-gold-vine-aari-blouse-front_card.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-gold-vine/khadeeja_designs_midnight_gold_vine_aari_blouse_front.png"
+  to = "/explore/designs/midnight-gold-vine/midnight-gold-vine-aari-blouse-front.png"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-gold-vine/khadeeja_designs_midnight_gold_vine_aari_blouse_front.webp"
+  to = "/explore/designs/midnight-gold-vine/midnight-gold-vine-aari-blouse-front.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-grace/khadeeja_designs_midnight_grace_back_240w.webp"
+  to = "/explore/designs/midnight-grace/midnight-grace-aari-blouse-back_240w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-grace/khadeeja_designs_midnight_grace_back_360w.webp"
+  to = "/explore/designs/midnight-grace/midnight-grace-aari-blouse-back_360w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-grace/khadeeja_designs_midnight_grace_back_480w.webp"
+  to = "/explore/designs/midnight-grace/midnight-grace-aari-blouse-back_480w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-grace/khadeeja_designs_midnight_grace_back_720w.webp"
+  to = "/explore/designs/midnight-grace/midnight-grace-aari-blouse-back_720w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-grace/khadeeja_designs_midnight_grace_back_960w.webp"
+  to = "/explore/designs/midnight-grace/midnight-grace-aari-blouse-back_960w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-grace/khadeeja_designs_midnight_grace_back.png"
+  to = "/explore/designs/midnight-grace/midnight-grace-aari-blouse-back.png"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-grace/khadeeja_designs_midnight_grace_back.webp"
+  to = "/explore/designs/midnight-grace/midnight-grace-aari-blouse-back.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-grace/khadeeja_designs_midnight_grace_front_240w.webp"
+  to = "/explore/designs/midnight-grace/midnight-grace-aari-blouse-front_240w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-grace/khadeeja_designs_midnight_grace_front_360w.webp"
+  to = "/explore/designs/midnight-grace/midnight-grace-aari-blouse-front_360w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-grace/khadeeja_designs_midnight_grace_front_480w.webp"
+  to = "/explore/designs/midnight-grace/midnight-grace-aari-blouse-front_480w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-grace/khadeeja_designs_midnight_grace_front_720w.webp"
+  to = "/explore/designs/midnight-grace/midnight-grace-aari-blouse-front_720w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-grace/khadeeja_designs_midnight_grace_front_960w.webp"
+  to = "/explore/designs/midnight-grace/midnight-grace-aari-blouse-front_960w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-grace/khadeeja_designs_midnight_grace_front_card.webp"
+  to = "/explore/designs/midnight-grace/midnight-grace-aari-blouse-front_card.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-grace/khadeeja_designs_midnight_grace_front.png"
+  to = "/explore/designs/midnight-grace/midnight-grace-aari-blouse-front.png"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/midnight-grace/khadeeja_designs_midnight_grace_front.webp"
+  to = "/explore/designs/midnight-grace/midnight-grace-aari-blouse-front.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/sunset-garden/khadeeja_designs_sunset_garden_back_240w.webp"
+  to = "/explore/designs/sunset-garden/sunset-garden-aari-blouse-back_240w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/sunset-garden/khadeeja_designs_sunset_garden_back_360w.webp"
+  to = "/explore/designs/sunset-garden/sunset-garden-aari-blouse-back_360w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/sunset-garden/khadeeja_designs_sunset_garden_back_480w.webp"
+  to = "/explore/designs/sunset-garden/sunset-garden-aari-blouse-back_480w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/sunset-garden/khadeeja_designs_sunset_garden_back_720w.webp"
+  to = "/explore/designs/sunset-garden/sunset-garden-aari-blouse-back_720w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/sunset-garden/khadeeja_designs_sunset_garden_back_960w.webp"
+  to = "/explore/designs/sunset-garden/sunset-garden-aari-blouse-back_960w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/sunset-garden/khadeeja_designs_sunset_garden_back.png"
+  to = "/explore/designs/sunset-garden/sunset-garden-aari-blouse-back.png"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/sunset-garden/khadeeja_designs_sunset_garden_back.webp"
+  to = "/explore/designs/sunset-garden/sunset-garden-aari-blouse-back.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/sunset-garden/khadeeja_designs_sunset_garden_front_240w.webp"
+  to = "/explore/designs/sunset-garden/sunset-garden-aari-blouse-front_240w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/sunset-garden/khadeeja_designs_sunset_garden_front_360w.webp"
+  to = "/explore/designs/sunset-garden/sunset-garden-aari-blouse-front_360w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/sunset-garden/khadeeja_designs_sunset_garden_front_480w.webp"
+  to = "/explore/designs/sunset-garden/sunset-garden-aari-blouse-front_480w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/sunset-garden/khadeeja_designs_sunset_garden_front_720w.webp"
+  to = "/explore/designs/sunset-garden/sunset-garden-aari-blouse-front_720w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/sunset-garden/khadeeja_designs_sunset_garden_front_960w.webp"
+  to = "/explore/designs/sunset-garden/sunset-garden-aari-blouse-front_960w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/sunset-garden/khadeeja_designs_sunset_garden_front_card.webp"
+  to = "/explore/designs/sunset-garden/sunset-garden-aari-blouse-front_card.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/sunset-garden/khadeeja_designs_sunset_garden_front.png"
+  to = "/explore/designs/sunset-garden/sunset-garden-aari-blouse-front.png"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/sunset-garden/khadeeja_designs_sunset_garden_front.webp"
+  to = "/explore/designs/sunset-garden/sunset-garden-aari-blouse-front.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/violet-gold-vine/khadeeja_designs_violet_gold_vine_back_240w.webp"
+  to = "/explore/designs/violet-gold-vine/violet-gold-vine-aari-blouse-back_240w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/violet-gold-vine/khadeeja_designs_violet_gold_vine_back_360w.webp"
+  to = "/explore/designs/violet-gold-vine/violet-gold-vine-aari-blouse-back_360w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/violet-gold-vine/khadeeja_designs_violet_gold_vine_back_480w.webp"
+  to = "/explore/designs/violet-gold-vine/violet-gold-vine-aari-blouse-back_480w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/violet-gold-vine/khadeeja_designs_violet_gold_vine_back_720w.webp"
+  to = "/explore/designs/violet-gold-vine/violet-gold-vine-aari-blouse-back_720w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/violet-gold-vine/khadeeja_designs_violet_gold_vine_back_960w.webp"
+  to = "/explore/designs/violet-gold-vine/violet-gold-vine-aari-blouse-back_960w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/violet-gold-vine/khadeeja_designs_violet_gold_vine_back.png"
+  to = "/explore/designs/violet-gold-vine/violet-gold-vine-aari-blouse-back.png"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/violet-gold-vine/khadeeja_designs_violet_gold_vine_back.webp"
+  to = "/explore/designs/violet-gold-vine/violet-gold-vine-aari-blouse-back.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/violet-gold-vine/khadeeja_designs_violet_gold_vine_front_240w.webp"
+  to = "/explore/designs/violet-gold-vine/violet-gold-vine-aari-blouse-front_240w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/violet-gold-vine/khadeeja_designs_violet_gold_vine_front_360w.webp"
+  to = "/explore/designs/violet-gold-vine/violet-gold-vine-aari-blouse-front_360w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/violet-gold-vine/khadeeja_designs_violet_gold_vine_front_480w.webp"
+  to = "/explore/designs/violet-gold-vine/violet-gold-vine-aari-blouse-front_480w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/violet-gold-vine/khadeeja_designs_violet_gold_vine_front_720w.webp"
+  to = "/explore/designs/violet-gold-vine/violet-gold-vine-aari-blouse-front_720w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/violet-gold-vine/khadeeja_designs_violet_gold_vine_front_960w.webp"
+  to = "/explore/designs/violet-gold-vine/violet-gold-vine-aari-blouse-front_960w.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/violet-gold-vine/khadeeja_designs_violet_gold_vine_front_card.webp"
+  to = "/explore/designs/violet-gold-vine/violet-gold-vine-aari-blouse-front_card.webp"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/violet-gold-vine/khadeeja_designs_violet_gold_vine_front.png"
+  to = "/explore/designs/violet-gold-vine/violet-gold-vine-aari-blouse-front.png"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/explore/designs/violet-gold-vine/khadeeja_designs_violet_gold_vine_front.webp"
+  to = "/explore/designs/violet-gold-vine/violet-gold-vine-aari-blouse-front.webp"
+  status = 301
+  force = true
+# design-image-redirects:end
+
 # Serve a real not-found page for unmatched routes instead of making every URL
 # look like the homepage to crawlers.
 [[redirects]]

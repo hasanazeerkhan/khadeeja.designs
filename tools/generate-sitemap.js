@@ -1,9 +1,14 @@
+#!/usr/bin/env node
+/**
+ * Writes sitemap.xml: the main pages, every design (with all its photos) and every blog post (with its hero image).
+ * Usage: node tools/generate-sitemap.js   (run after sync-site.js)
+ */
+'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const { root, SITE: siteUrl, productIds, products, heroImageOf } = require('./lib/site');
 
-const root = path.resolve(__dirname, '..');
-const siteUrl = 'https://khadeejadesigns.in';
 const pageRoots = [
   '/',
   '/explore/',
@@ -22,10 +27,6 @@ function xmlEscape(value) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&apos;');
-}
-
-function readJson(filePath) {
-  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
 }
 
 function normalizeUrl(urlPath) {
@@ -51,44 +52,33 @@ function latestDateFor(filePath, ...related) {
   return new Date(newest).toISOString().slice(0, 10);
 }
 
-function buildImageTag(imagePath) {
-  if (!imagePath) return '';
-  const normalized = imagePath.startsWith('http') ? imagePath : `${siteUrl}${imagePath}`;
-  return `\n    <image:image><image:loc>${xmlEscape(normalized)}</image:loc></image:image>`;
+/** Image sitemap entries: every image listed for the page (design photos, blog hero). */
+function buildImageTags(imagePaths = []) {
+  return imagePaths.filter(Boolean).map(imagePath => {
+    const normalized = imagePath.startsWith('http') ? imagePath : `${siteUrl}${imagePath}`;
+    return `\n    <image:image><image:loc>${xmlEscape(normalized)}</image:loc></image:image>`;
+  }).join('');
 }
 
 function collectProductUrls() {
-  const idsFile = path.join(root, 'explore', 'designs', 'index.json');
-  if (!fs.existsSync(idsFile)) return [];
-
-  const ids = readJson(idsFile);
-  return ids
-    .filter(id => typeof id === 'string' && id.trim())
+  return productIds
+    .filter(id => id.trim())
     .map(id => {
       const productDir = path.join(root, 'explore', 'designs', id);
-      const productJsonPath = path.join(productDir, 'product.json');
       const pagePath = path.join(productDir, 'index.html');
       if (!fs.existsSync(pagePath)) return null;
 
-      let imagePath = '';
-      if (fs.existsSync(productJsonPath)) {
-        const product = readJson(productJsonPath);
-        const images = Array.isArray(product.images) ? product.images : [];
-        if (images.length > 0) {
-          const firstImage = images[0];
-          const baseName = firstImage.replace(/\.[^.]+$/, '');
-          imagePath = `/explore/designs/${encodeURIComponent(id)}/${encodeURIComponent(`${baseName}.webp`)}`;
-          const webpFile = path.join(productDir, `${baseName}.webp`);
-          if (!fs.existsSync(webpFile)) {
-            imagePath = `/explore/designs/${encodeURIComponent(id)}/${encodeURIComponent(firstImage)}`;
-          }
-        }
-      }
+      // Every photo of the design (front, back, …), full-size WebP when it exists.
+      const images = (Array.isArray(products[id].images) ? products[id].images : []).map(file => {
+        const webp = file.replace(/\.[^.]+$/, '.webp');
+        const chosen = fs.existsSync(path.join(productDir, webp)) ? webp : file;
+        return `/explore/designs/${encodeURIComponent(id)}/${encodeURIComponent(chosen)}`;
+      });
 
       return {
         loc: normalizeUrl(`/explore/designs/${id}/`),
-        lastmod: latestDateFor(pagePath, productJsonPath),
-        image: imagePath,
+        lastmod: latestDateFor(pagePath, path.join(productDir, 'product.json')),
+        images,
       };
     })
     .filter(Boolean);
@@ -104,9 +94,13 @@ function collectBlogUrls() {
     .map(entry => {
       const pagePath = path.join(blogDir, entry.name, 'index.html');
       if (!fs.existsSync(pagePath)) return null;
+      // The article's hero image (largest WebP in its <picture>), as used in the BlogPosting schema.
+      const html = fs.readFileSync(pagePath, 'utf8');
+      const hero = heroImageOf(html);
       return {
         loc: normalizeUrl(`/blog/${entry.name}/`),
         lastmod: latestDateFor(pagePath),
+        images: hero ? [`/blog/${entry.name}/${hero}`] : [],
       };
     })
     .filter(Boolean)
@@ -143,7 +137,7 @@ const entries = dedupeByLocation(collectPages()).sort((a, b) => a.loc.localeComp
 const xml = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
-  ...entries.map(({ loc, lastmod, image }) => `  <url>\n    <loc>${xmlEscape(loc)}</loc>\n    <lastmod>${xmlEscape(lastmod)}</lastmod>${buildImageTag(image)}\n  </url>`),
+  ...entries.map(({ loc, lastmod, images }) => `  <url>\n    <loc>${xmlEscape(loc)}</loc>\n    <lastmod>${xmlEscape(lastmod)}</lastmod>${buildImageTags(images)}\n  </url>`),
   '</urlset>',
 ].join('\n');
 

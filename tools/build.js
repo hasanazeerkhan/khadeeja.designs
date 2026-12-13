@@ -29,6 +29,7 @@ run('tools/generate-llms-full.js');
 run('scripts/check-meta.js');
 run('seo-compliance.js');
 run('tools/check-html-standards.js');
+run('tools/check-references.js');     // every src/href/srcset/url()/#anchor/redirect target exists
 run('tools/check-analytics-config.js');
 run('scripts/check-prices.js');
 
@@ -57,6 +58,10 @@ const PRIVATE = new Set([
   'README.md', 'SEO-IMPLEMENTATION-REPORT.md', 'netlify.toml', 'package.json', 'package-lock.json',
   'seo-compliance.js', 'seo-meta.json', 'seo-check.json', 'out.json', 'out-content.json', 'site-config.json',
 ]);
+// Belt and braces: hidden folders (tool caches, editor settings) and non-web file types never ship,
+// even when they are not listed above. .well-known is the one hidden folder the site needs.
+const PUBLIC_EXT = new Set(['.html', '.css', '.js', '.json', '.xml', '.txt', '.webp', '.png', '.jpg', '.jpeg', '.svg', '.ico', '.gif', '.avif', '.woff2', '.woff', '.webmanifest']);
+const skipped = [];
 fs.rmSync(dist, { recursive: true, force: true });
 let files = 0;
 (function copy(from, to) {
@@ -64,6 +69,8 @@ let files = 0;
   for (const entry of fs.readdirSync(from, { withFileTypes: true })) {
     if (from === root && PRIVATE.has(entry.name)) continue;
     const src = path.join(from, entry.name);
+    if (entry.name.startsWith('.') && entry.name !== '.well-known') { skipped.push(path.relative(root, src)); continue; }
+    if (entry.isFile() && !PUBLIC_EXT.has(path.extname(entry.name).toLowerCase())) { skipped.push(path.relative(root, src)); continue; }
     const dest = path.join(to, entry.name);
     if (entry.isDirectory()) copy(src, dest);
     else { fs.copyFileSync(src, dest); files += 1; }
@@ -79,4 +86,5 @@ fs.writeFileSync(path.join(dist, 'version.json'), `${JSON.stringify({
   deployId: process.env.DEPLOY_ID || null,
   builtAt: new Date().toISOString(),
 }, null, 2)}\n`);
+if (skipped.length) console.log(`\nNot published (hidden or not a web file): ${skipped.join(', ')}`);
 console.log(`\n✔ Copied ${files} public files to dist/ (commit ${String(commit).slice(0, 7) || 'unknown'})`);

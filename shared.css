@@ -103,6 +103,7 @@ nav {
   color: var(--gold-pale); letter-spacing: 0.03em; text-decoration: none;
 }
 .nav-center { display: flex; gap: 32px; align-items: center; }
+@media (max-width: 1120px) { .nav-center { gap: 20px; } }
 .nav-link {
   font-family: var(--sans); font-size: 13px; font-weight: 400;
   color: var(--t2); letter-spacing: 0.02em;

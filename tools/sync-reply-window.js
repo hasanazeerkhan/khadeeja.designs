@@ -1,71 +1,46 @@
+#!/usr/bin/env node
+/**
+ * sync-reply-window.js: writes the reply window, studio hours and the contact links that use them.
+ *
+ *   <span data-reply-window>, <span data-studio-hours>   text from site-config.json (marked -static once written)
+ *   contact-quick-links, contact-mobile-bar             WhatsApp + Call on the contact page
+ *   product-contact-actions, product-contact-bar        "Make It Yours", WhatsApp + Call on each design page
+ *
+ * Usage: node tools/sync-reply-window.js   (run before sync-site.js; tools/build.js does this)
+ */
+'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const {
+  root, SITE, config, productIds, products, esc, WA_NUMBER: whatsappNumber, whatsappUrl, displayPhone, WA_ICON,
+} = require('./lib/site');
 
-const root = path.resolve(__dirname, '..');
-const config = JSON.parse(fs.readFileSync(path.join(root, 'site-config.json'), 'utf8'));
-
-if (typeof config.replyWindow !== 'string' || !config.replyWindow.trim()) {
-  throw new Error('site-config.json must define a non-empty replyWindow string.');
-}
-if (typeof config.studioHours !== 'string' || !config.studioHours.trim()) {
-  throw new Error('site-config.json must define a non-empty studioHours string.');
-}
-
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, character => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;',
-  })[character]);
-}
-
-const replyWindow = escapeHtml(config.replyWindow.trim());
-const studioHours = escapeHtml(config.studioHours.trim());
-const shortReply = `We reply within ${replyWindow}.`;
-const whatsappNumber = String(config.whatsappNumber || '').replace(/\D/g, '');
-
-if (!/^[1-9]\d{7,14}$/.test(whatsappNumber)) {
-  throw new Error('site-config.json must define a valid international whatsappNumber.');
-}
-
-function encodeQueryValue(value) {
-  return encodeURIComponent(value).replace(/[!'()*]/g, character =>
-    `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
-  );
-}
-
-function whatsappUrl(message) {
-  return `https://wa.me/${whatsappNumber}?text=${encodeQueryValue(message)}`;
-}
-
-function formatPhoneNumber() {
-  if (whatsappNumber.startsWith('91') && whatsappNumber.length === 12) {
-    const localNumber = whatsappNumber.slice(2);
-    return `+91 ${localNumber.slice(0, 5)} ${localNumber.slice(5)}`;
+for (const key of ['replyWindow', 'studioHours']) {
+  if (typeof config[key] !== 'string' || !config[key].trim()) {
+    throw new Error(`site-config.json must define a non-empty ${key} string.`);
   }
-  return `+${whatsappNumber}`;
 }
 
-const displayPhone = formatPhoneNumber();
+const replyWindow = esc(config.replyWindow.trim());
+const studioHours = esc(config.studioHours.trim());
 
 function syncContactLinks() {
   const filePath = 'contact/index.html';
   const absolutePath = path.join(root, filePath);
-  let html = fs.readFileSync(absolutePath, 'utf8');
+  const original = fs.readFileSync(absolutePath, 'utf8');
+  let html = original;
   const message = "Hi Khadeeja Designs, I'd like to enquire about Aari embroidery.";
   const links = `<!-- contact-quick-links:start -->
       <div class="contact-quick-links" role="group" aria-label="Contact Khadeeja Designs directly">
         <div class="contact-quick-links__actions">
-          <a class="button button--ghost contact-quick-link whatsapp-link" href="${whatsappUrl(message)}" aria-label="WhatsApp Khadeeja Designs about Aari embroidery" data-contact-method="whatsapp"><img class="whatsapp-icon" src="/images/whatsapp-icon.png" alt="" aria-hidden="true"><span class="whatsapp-label">WhatsApp</span></a>
+          <a class="button button--ghost contact-quick-link whatsapp-link" href="${whatsappUrl(message)}" aria-label="WhatsApp Khadeeja Designs about Aari embroidery" data-contact-method="whatsapp">${WA_ICON}<span class="whatsapp-label">WhatsApp</span></a>
           <a class="button button--ghost contact-quick-link" href="tel:+${whatsappNumber}" aria-label="Call Khadeeja Designs at ${displayPhone}" data-contact-method="call">Call ${displayPhone}</a>
         </div>
       </div>
       <!-- contact-quick-links:end -->`;
   const mobileBar = `<!-- contact-mobile-bar:start -->
   <div class="mobile-contact-bar contact-contact-bar" role="group" aria-label="Contact Khadeeja Designs">
-    <a class="button mobile-contact-bar__whatsapp whatsapp-link" href="${whatsappUrl(message)}" aria-label="WhatsApp Khadeeja Designs about Aari embroidery" data-contact-method="whatsapp"><img class="whatsapp-icon" src="/images/whatsapp-icon.png" alt="" aria-hidden="true"><span class="whatsapp-label">WhatsApp</span></a>
+    <a class="button mobile-contact-bar__whatsapp whatsapp-link" href="${whatsappUrl(message)}" aria-label="WhatsApp Khadeeja Designs about Aari embroidery" data-contact-method="whatsapp">${WA_ICON}<span class="whatsapp-label">WhatsApp</span></a>
     <a class="button mobile-contact-bar__call" href="tel:+${whatsappNumber}" aria-label="Call Khadeeja Designs at ${displayPhone}" data-contact-method="call">Call</a>
   </div>
   <!-- contact-mobile-bar:end -->`;
@@ -96,12 +71,13 @@ function syncContactLinks() {
     }
     return `<body class="contact-page"${attributes}>`;
   });
-  fs.writeFileSync(absolutePath, html);
+  if (html !== original) fs.writeFileSync(absolutePath, html);
 }
 
 function syncReplyWindow(filePath) {
   const absolutePath = path.join(root, filePath);
-  let html = fs.readFileSync(absolutePath, 'utf8');
+  const original = fs.readFileSync(absolutePath, 'utf8');
+  let html = original;
 
   const markerCounts = { replyWindow: 0, studioHours: 0 };
   html = html.replace(
@@ -121,24 +97,24 @@ function syncReplyWindow(filePath) {
     throw new Error(`Could not find a reply-window element in ${filePath}.`);
   }
 
-  fs.writeFileSync(absolutePath, html);
+  if (html !== original) fs.writeFileSync(absolutePath, html);
 }
-
 
 function syncProductContactMarkup(productId, product) {
   const filePath = path.join('explore', 'designs', productId, 'index.html');
   const absolutePath = path.join(root, filePath);
-  let html = fs.readFileSync(absolutePath, 'utf8');
+  const original = fs.readFileSync(absolutePath, 'utf8');
+  let html = original;
   const title = String(product.title || '').trim();
   if (!title) throw new Error(`product.json must define a title for ${productId}.`);
 
-  const pageUrl = `https://khadeejadesigns.in/explore/designs/${productId}/`;
+  const pageUrl = `${SITE}/explore/designs/${productId}/`;
   const message = `Hi Khadeeja Designs, I'm interested in ${title} (${pageUrl})`;
-  const escapedTitle = escapeHtml(title);
+  const escapedTitle = esc(title);
   const actions = `<!-- product-contact-actions:start -->
 <div class="product-actions" role="group" aria-label="Enquiry options">
   <a class="cta" href="/contact/#id=${encodeURIComponent(productId)}" aria-label="Make the ${escapedTitle} design yours">Make It Yours</a>
-  <a class="button button--ghost product-whatsapp whatsapp-link" href="${escapeHtml(whatsappUrl(message))}" aria-label="Discuss the ${escapedTitle} design on WhatsApp" data-contact-method="whatsapp"><span class="whatsapp-prefix">Discuss on</span><img class="whatsapp-icon" src="/images/whatsapp-icon.png" alt="" aria-hidden="true"></a>
+  <a class="button button--ghost product-whatsapp whatsapp-link" href="${esc(whatsappUrl(message))}" aria-label="Discuss the ${escapedTitle} design on WhatsApp" data-contact-method="whatsapp"><span class="whatsapp-prefix">Discuss on</span>${WA_ICON}</a>
 </div>
 <p class="reply-window-note">We reply within <span data-reply-window-static>${replyWindow}</span>.</p>
 <!-- product-contact-actions:end -->`;
@@ -161,7 +137,7 @@ function syncProductContactMarkup(productId, product) {
   }
 
   const phoneLink = `<a class="button button--ghost product-contact-bar__call" href="tel:+${whatsappNumber}" aria-label="Call Khadeeja Designs at ${displayPhone}" data-contact-method="call">Call</a>`;
-  const whatsappLink = `<a class="button button--gold product-contact-bar__whatsapp mobile-contact-bar__whatsapp whatsapp-link" href="${escapeHtml(whatsappUrl(message))}" aria-label="Discuss the ${escapedTitle} design on WhatsApp" data-contact-method="whatsapp"><span class="whatsapp-label">WhatsApp</span></a>`;
+  const whatsappLink = `<a class="button button--gold product-contact-bar__whatsapp mobile-contact-bar__whatsapp whatsapp-link" href="${esc(whatsappUrl(message))}" aria-label="Discuss the ${escapedTitle} design on WhatsApp" data-contact-method="whatsapp"><span class="whatsapp-label">WhatsApp</span></a>`;
   const contactBar = `<!-- product-contact-bar:start -->
 <div class="product-contact-bar mobile-contact-bar" role="group" aria-label="Contact Khadeeja Designs about this design">
   ${whatsappLink}
@@ -180,7 +156,7 @@ function syncProductContactMarkup(productId, product) {
     html = `${html.slice(0, footerStart)}${contactBar}\n${html.slice(footerStart)}`;
   }
 
-  fs.writeFileSync(absolutePath, html);
+  if (html !== original) fs.writeFileSync(absolutePath, html);
 }
 
 syncReplyWindow('faq/index.html');
@@ -192,17 +168,7 @@ syncContactLinks();
 
 // Meta descriptions come from seo-meta.json (scripts/sync-meta.js); this script no longer rewrites them.
 
-const productIds = JSON.parse(
-  fs.readFileSync(path.join(root, 'explore', 'designs', 'index.json'), 'utf8'),
-);
-if (!Array.isArray(productIds) || productIds.some(id => typeof id !== 'string')) {
-  throw new Error('explore/designs/index.json must contain an array of product IDs.');
-}
-
 for (const productId of productIds) {
-  const productPath = path.join('explore', 'designs', productId, 'product.json');
-  const product = JSON.parse(fs.readFileSync(path.join(root, productPath), 'utf8'));
-  const pagePath = path.join('explore', 'designs', productId, 'index.html');
-  syncProductContactMarkup(productId, product);
-  syncReplyWindow(pagePath);
+  syncProductContactMarkup(productId, products[productId]);
+  syncReplyWindow(path.join('explore', 'designs', productId, 'index.html'));
 }

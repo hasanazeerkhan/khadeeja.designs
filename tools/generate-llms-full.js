@@ -6,18 +6,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-
-const root = path.resolve(__dirname, '..');
-const SITE = 'https://khadeejadesigns.in';
-const SKIP = new Set(['.git', '.github', 'node_modules', 'dist', 'scripts', 'tools', 'ScreemingFrogResults']);
-
-function walk(dir, out = []) {
-  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (e.isDirectory()) { if (!SKIP.has(e.name)) walk(path.join(dir, e.name), out); }
-    else if (e.name === 'index.html') out.push(path.join(dir, e.name));
-  }
-  return out;
-}
+const { root, SITE, walk } = require('./lib/site');
 
 const decode = s => s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n));
@@ -40,7 +29,7 @@ function toText(mainHtml) {
   return decode(s).split('\n').map(l => l.replace(/[ \t]+/g, ' ').trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
-const pages = walk(root)
+const pages = walk(root, name => name === 'index.html')
   .map(abs => {
     const html = fs.readFileSync(abs, 'utf8');
     if (/<meta name="robots" content="[^"]*noindex/i.test(html)) return null;

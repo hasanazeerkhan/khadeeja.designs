@@ -8,7 +8,8 @@ engines, AI assistants and visitors all see the same thing and no JavaScript rew
 | Change this… | …in this file |
 |---|---|
 | Hours, address, phone, analytics IDs (Meta Pixel, GA4, Clarity), testimonials, ordering steps, advance %, turnaround | `site-config.json` |
-| A design's price, images, FAQs, description | `explore/designs/<id>/product.json` |
+| A design's price, images, per-image alt text (`imageAlts`), FAQs, description | `explore/designs/<id>/product.json` |
+| A blog post's "last updated" date (BlogPosting `dateModified`) | `<meta property="article:modified_time">` in the post; bump it when you change the article text |
 | Page titles and meta descriptions | `seo-meta.json` (designs use `seoTitle` / `seoDescription` in product.json) |
 | Order, advance and refund terms | `policies/index.html` |
 
@@ -29,6 +30,14 @@ deploy**, and CI fails if the committed HTML is out of sync with the data files.
 differ from a commit, and every deploy publishes `/version.json` with the commit it was built
 from. Check the live site matches GitHub with `curl https://khadeejadesigns.in/version.json`.
 Don't use Netlify drag-and-drop or `netlify deploy --prod`; push to `master` instead.
+
+`tools/check-references.js` fails the build if any page or stylesheet points at a file that
+doesn't exist (links, images and srcsets, CSS, scripts, fonts, `#anchors`, redirect targets).
+The publish step also skips hidden folders (except `.well-known`) and non-web file types.
+
+The build tools share one helper module, `tools/lib/site.js` (site URL, `site-config.json`,
+the product catalogue, escaping, WhatsApp links and the marked-block writer). Change those
+there, not in the individual tools.
 
 After adding a design or blog post, also run `python3 tools/make-og-images.py` to create its
 1200×630 JPG share image (WhatsApp does not reliably preview WebP) and the 240px gallery
@@ -56,7 +65,7 @@ khadeeja-designs/
 ├── faq/                  Full FAQ page (`index.html`)
 ├── privacy/              Privacy policy (`index.html`)
 ├── shared.css            Design system - shared by all pages
-├── shared-nav.js         Nav + footer injection for all pages
+├── shared-nav.js         Browser behaviour only: mobile menu, gallery, reviews, tracking
 ├── site-config.json      WhatsApp, reply window, ordering steps and testimonials
 ├── netlify.toml          Build command, redirects and security headers
 │
@@ -90,9 +99,9 @@ The enquiry endpoint is configured in `contact/index.html`.
 Update the Formspree endpoint there if the form account changes.
 
 ### 3. Update site-wide conversion content
-WhatsApp prefilled messages are generated in `shared-nav.js` based on the
-current page, including the design name on product pages and article title on
-blog posts.
+WhatsApp prefilled messages are written into the HTML at build time
+(`tools/sync-reply-window.js` for the contact and design pages, `tools/sync-site.js`
+for blog posts), including the design name or article title.
 Update `site-config.json` to change the WhatsApp number (digits only, with
 country code), reply window, four ordering steps or permitted testimonials.
 Keep `testimonials` empty until each review and photo has customer permission.
@@ -100,8 +109,6 @@ The Netlify build runs `tools/sync-reply-window.js` to write the configured
 reply window into the FAQ, contact and product-page HTML before publishing.
 `tools/generate-sitemap.js` also rebuilds `sitemap.xml` from the live product and
 blog folders so new pages are indexed automatically without manual drift.
-Other pages with `[data-reply-window]` placeholders are filled by
-`shared-nav.js` when their JavaScript loads.
 The default design prices are single prices; set both `originalPrice` and a
 valid future `offerEndsOn` date in a product's `product.json` to show a timed
 offer.
@@ -112,7 +119,11 @@ across the contact page, structured data, and privacy policy.
 
 ### 5. Add product images
 For each folder in `explore/designs/`, keep the original image files and list
-their exact names in `product.json`. Add a `.webp` version beside each image
+their exact names in `product.json`. Name them `<design-id>-aari-blouse-<view>.png`
+(e.g. `emerald-jhumka-elegance-aari-blouse-back.png`) and add one `imageAlts` entry per
+image, in the same order, saying what it shows: colour, garment, view and technique.
+The build fails if an alt is missing. Old image URLs from before the Dec 2026 rename
+redirect (301) through the `design-image-redirects` block in `netlify.toml`; keep it. Add a `.webp` version beside each image
 using the same filename stem. The Explore cards, product pages, and thank-you
 page load WebP first and fall back to the original file.
 Add responsive WebP derivatives named `<stem>_480w.webp`, `<stem>_720w.webp`,
@@ -192,6 +203,14 @@ Done. Product appears in the grid and gets the URL: `/explore/designs/my-new-pro
      to the article folder. Use the variants in the hero `<picture>` `srcset`
      and update the Open Graph, Twitter, and Article JSON-LD image URLs.
    - Post byline at bottom
+   - `<meta property="article:published_time">` and `article:modified_time` (the BlogPosting
+     JSON-LD is generated from these, the `<h1>`, the meta description and the hero image)
+   - Optional: `<!-- article-cta:start --><!-- article-cta:end -->` where you want the in-article
+     WhatsApp CTA. The fixed WhatsApp/Call bar is added to every post automatically.
+   - If the post has visible FAQs (`<div class="faq"><details>…`), keep an FAQPage JSON-LD
+     placeholder in the head; the build fills it from the visible questions.
+   - Add the title and description to `seo-meta.json` (title 53–59 characters, description
+     140–155).
 4. Add a card to `blog/index.html` pointing to the new folder URL
 5. Update the "More from the blog" sidebar in the new post
 6. The build regenerates `sitemap.xml` from the blog folders; no manual sitemap

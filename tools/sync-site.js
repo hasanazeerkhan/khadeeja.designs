@@ -12,7 +12,11 @@
  *   site-footer      footer
  *   testimonials     customer reviews (home, contact, product and service pages)
  *   ordering-steps   "How ordering works" (home, contact)
- *   product-*        gallery, price + offer note, pricing scope, how-it-works strip, FAQs, related guide, Product JSON-LD
+ *   product-*        gallery, price + offer note, pricing scope, how-it-works strip, FAQs, related designs + guide, Product JSON-LD
+ *   price-table      price bands on the price guide (from product.json)
+ *   faq-schema       FAQPage JSON-LD rebuilt from the visible <details> on any page that has one
+ *   article-*        blog TOC, "Continue reading", WhatsApp bar + CTA, BlogPosting JSON-LD
+ *   price-cta-*      WhatsApp CTAs on the price guide
  *
  * The browser no longer rewrites any of this after load: crawlers and people see the same HTML.
  * Usage: node tools/sync-site.js
@@ -20,44 +24,35 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const {
+  root, SITE, relPath, config, productIds, products, esc, rupees, jsonLd, plain, walk, setBlock, heroImageOf,
+  WA_NUMBER, whatsappUrl, displayPhone, WA_ICON,
+} = require('./lib/site');
 
-const root = path.resolve(__dirname, '..');
-const SITE = 'https://khadeejadesigns.in';
-const config = JSON.parse(fs.readFileSync(path.join(root, 'site-config.json'), 'utf8'));
 const biz = config.business;
-const productIds = JSON.parse(fs.readFileSync(path.join(root, 'explore/designs/index.json'), 'utf8'));
-const products = Object.fromEntries(productIds.map(id => [
-  id, JSON.parse(fs.readFileSync(path.join(root, 'explore/designs', id, 'product.json'), 'utf8')),
-]));
-
-const SKIP = new Set(['.git', '.github', 'node_modules', 'dist', 'scripts', 'tools', 'ScreemingFrogResults']);
-
-const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const rupees = amount => `₹${Math.round(amount).toLocaleString('en-IN')}`;
-const jsonLd = (data, attr) => `<script type="application/ld+json" ${attr}>${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
-
-function walk(dir, out = []) {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (entry.isDirectory()) { if (!SKIP.has(entry.name)) walk(path.join(dir, entry.name), out); }
-    else if (entry.name.endsWith('.html')) out.push(path.join(dir, entry.name));
-  }
-  return out;
-}
-
-/** Replace a marked block; if no markers yet, replace `fallback` (regex) or insert via `insert(html, block)`. */
-function setBlock(html, name, content, { fallback, insert, file } = {}) {
-  const block = `<!-- ${name}:start -->${content}<!-- ${name}:end -->`;
-  const marked = new RegExp(`<!-- ${name}:start -->[\\s\\S]*?<!-- ${name}:end -->`);
-  if (marked.test(html)) return html.replace(marked, () => block);
-  if (fallback && fallback.test(html)) return html.replace(fallback, () => block);
-  if (insert) {
-    const next = insert(html, block);
-    if (next !== html) return next;
-  }
-  throw new Error(`${file}: could not place the "${name}" block`);
-}
+const designName = p => p.title.replace(/\s+Blouse$/i, '');
 
 /* ------------------------------------------------------------------ shared blocks */
+
+/** "₹1,999–₹8,499": the catalogue's lowest and highest listed prices, so schema never drifts from product.json. */
+function catalogPriceRange() {
+  const prices = productIds.map(id => Number(products[id].price)).filter(Number.isFinite);
+  return `${rupees(Math.min(...prices))}–${rupees(Math.max(...prices))}`;
+}
+
+/** One WebSite entity on every page, published by the single business entity. */
+function websiteSchema() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${SITE}/#website`,
+    url: `${SITE}/`,
+    name: biz.name,
+    alternateName: biz.alternateName,
+    inLanguage: 'en-IN',
+    publisher: { '@id': biz.id },
+  };
+}
 
 function businessSchema() {
   return {
@@ -72,7 +67,7 @@ function businessSchema() {
     telephone: biz.telephone,
     image: biz.image,
     logo: biz.logo,
-    priceRange: biz.priceRange,
+    priceRange: catalogPriceRange(),
     address: {
       '@type': 'PostalAddress',
       streetAddress: biz.streetAddress,
@@ -124,7 +119,7 @@ function headBlock(ogImage) {
     parts.push(`<script>${loader}</script>\n`);
   }
   if (ogImage) parts.push('<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg">\n');
-  parts.push(jsonLd(businessSchema(), 'data-business'), '\n');
+  parts.push(jsonLd(businessSchema(), 'data-business'), '\n', jsonLd(websiteSchema(), 'data-website'), '\n');
   return parts.join('');
 }
 
@@ -132,6 +127,7 @@ const NAV_PAGES = [
   { id: 'home', label: 'Home', href: '/' },
   { id: 'explore', label: 'Explore Designs', href: '/explore/' },
   { id: 'bridal', label: 'Bridal', href: '/bridal-aari-blouse/' },
+  { id: 'trichy', label: 'Trichy Studio', href: '/aari-work-trichy/' },
   { id: 'blog', label: 'Blog', href: '/blog/' },
   { id: 'faq', label: 'FAQ', href: '/faq/' },
 ];
@@ -153,7 +149,7 @@ const ICONS = {
 function footerBlock() {
   const nav = [['/explore/', 'Explore Designs'], ['/bridal-aari-blouse/', 'Bridal Aari Blouses'], ['/aari-work-trichy/', 'Visit our Trichy studio'], ['/blog/', 'Blog'], ['/contact/#about', 'About'], ['/faq/', 'FAQ'], ['/contact/', 'Contact']]
     .map(([href, label]) => `<a href="${href}">${label}</a>`).join('<span class="footer-separator" aria-hidden="true">·</span>');
-  return `<footer><div class="footer-main"><div class="footer-signature"><a class="footer-brand" href="/">Khadeeja Designs</a><p class="footer-tagline">Boutique Aari embroidery, handcrafted in Trichy</p><address class="footer-contact"><a class="footer-address" href="/aari-work-trichy/"><span>${esc(biz.streetAddress)},</span> <span>${esc(biz.cityDisplay)} ${esc(biz.postalCode)}, Tamil Nadu</span></a><span class="footer-contact-line"><a href="tel:${esc(biz.telephone)}" data-contact-method="call">+91 86674 54391</a><span class="footer-separator" aria-hidden="true">·</span><span data-studio-hours-static>${esc(config.studioHours)}</span></span></address></div><nav class="footer-nav" aria-label="Footer navigation">${nav}</nav><nav class="footer-social" aria-label="Social and community links"><a href="https://instagram.com/khadeeja.designs" target="_blank" rel="noopener noreferrer" aria-label="Instagram profile of Khadeeja Designs">${ICONS.instagram}<span>Instagram</span></a><a href="https://www.reddit.com/r/AariEmbroidery/" target="_blank" rel="noopener noreferrer" aria-label="Visit the r/AariEmbroidery community">${ICONS.reddit}<span>r/AariEmbroidery</span></a><a href="https://medium.com/@khadeejadesigns" target="_blank" rel="me noopener noreferrer" aria-label="Medium articles by Khadeeja Designs">${ICONS.medium}<span>Medium</span></a></nav></div><div class="footer-bottom"><span class="footer-copy">&copy; Khadeeja Designs. All rights reserved.</span><span class="footer-bottom-separator" aria-hidden="true">·</span><div class="footer-legal"><a href="/policies/">Order &amp; refund policy</a><span class="footer-bottom-separator" aria-hidden="true">·</span><a href="/privacy/">Privacy Policy</a></div></div></footer>`;
+  return `<footer><div class="footer-main"><div class="footer-signature"><a class="footer-brand" href="/">Khadeeja Designs</a><p class="footer-tagline">Boutique Aari embroidery, handcrafted in Trichy</p><address class="footer-contact"><a class="footer-address" href="/aari-work-trichy/"><span>${esc(biz.streetAddress)},</span> <span>${esc(biz.cityDisplay)} ${esc(biz.postalCode)}, Tamil Nadu</span></a><span class="footer-contact-line"><a href="tel:${esc(biz.telephone)}" data-contact-method="call">${displayPhone}</a><span class="footer-separator" aria-hidden="true">·</span><span data-studio-hours-static>${esc(config.studioHours)}</span></span></address></div><nav class="footer-nav" aria-label="Footer navigation">${nav}</nav><nav class="footer-social" aria-label="Social and community links"><a href="https://instagram.com/khadeeja.designs" target="_blank" rel="noopener noreferrer" aria-label="Instagram profile of Khadeeja Designs">${ICONS.instagram}<span>Instagram</span></a><a href="https://www.reddit.com/r/AariEmbroidery/" target="_blank" rel="noopener noreferrer" aria-label="Visit the r/AariEmbroidery community">${ICONS.reddit}<span>r/AariEmbroidery</span></a><a href="https://medium.com/@khadeejadesigns" target="_blank" rel="me noopener noreferrer" aria-label="Medium articles by Khadeeja Designs">${ICONS.medium}<span>Medium</span></a></nav></div><div class="footer-bottom"><span class="footer-copy">&copy; Khadeeja Designs. All rights reserved.</span><span class="footer-bottom-separator" aria-hidden="true">·</span><div class="footer-legal"><a href="/policies/">Order &amp; refund policy</a><span class="footer-bottom-separator" aria-hidden="true">·</span><a href="/privacy/">Privacy Policy</a></div></div></footer>`;
 }
 
 function testimonialsBlock(list = config.testimonials) {
@@ -186,15 +182,17 @@ const thumbFor = (id, file) => fs.existsSync(path.join(root, 'explore/designs', 
   ? variant(file, '_240w') : variant(file, '_480w');
 
 function galleryBlock(id, p) {
-  const images = p.images.map(file => ({
+  // Per-image alt text lives in product.json → imageAlts (same order as images).
+  const images = p.images.map((file, i) => ({
     src: `./${webp(file)}`,
     srcset: `./${variant(file, '_480w')} 480w, ./${variant(file, '_720w')} 720w, ./${variant(file, '_960w')} 960w, ./${webp(file)} 1254w`,
     fallback: `./${file}`,
     label: /back/i.test(file) ? 'back view' : 'front view',
+    alt: (p.imageAlts && p.imageAlts[i]) || `${p.imageAlt}, ${/back/i.test(file) ? 'back view' : 'front view'}`,
   }));
   const main = images[0];
-  const thumbs = images.length < 2 ? '' : `<div class="product-gallery__thumbnails" role="group" aria-label="Design images">${images.map((img, i) => `<button class="product-gallery__thumbnail${i === 0 ? ' is-active' : ''}" type="button" aria-label="Show ${img.label}" aria-controls="design-image-${id}" aria-pressed="${i === 0}" data-src="${img.src}" data-srcset="${img.srcset}" data-alt="${esc(`${p.imageAlt}, ${img.label}`)}"><img src="./${thumbFor(id, p.images[i])}" alt="" width="96" height="96" loading="lazy"></button>`).join('')}</div>`;
-  return `<div class="photo"><img id="design-image-${id}" loading="eager" src="${main.src}" srcset="${main.srcset}" sizes="(max-width: 900px) calc(100vw - 40px), 48vw" data-fallback-src="${main.fallback}" alt="${esc(`${p.imageAlt}, ${main.label}`)}" width="1254" height="1254" decoding="async" fetchpriority="high" onerror="if(this.dataset.fallbackSrc){this.removeAttribute('srcset');this.src=this.dataset.fallbackSrc;delete this.dataset.fallbackSrc}">${thumbs}</div>`;
+  const thumbs = images.length < 2 ? '' : `<div class="product-gallery__thumbnails" role="group" aria-label="Design images">${images.map((img, i) => `<button class="product-gallery__thumbnail${i === 0 ? ' is-active' : ''}" type="button" aria-label="Show ${img.label}" aria-controls="design-image-${id}" aria-pressed="${i === 0}" data-src="${img.src}" data-srcset="${img.srcset}" data-alt="${esc(img.alt)}"><img src="./${thumbFor(id, p.images[i])}" alt="${esc(img.alt)}" width="96" height="96" loading="lazy"></button>`).join('')}</div>`;
+  return `<div class="photo"><img id="design-image-${id}" loading="eager" src="${main.src}" srcset="${main.srcset}" sizes="(max-width: 900px) calc(100vw - 40px), 48vw" data-fallback-src="${main.fallback}" alt="${esc(main.alt)}" width="1254" height="1254" decoding="async" fetchpriority="high" onerror="if(this.dataset.fallbackSrc){this.removeAttribute('srcset');this.src=this.dataset.fallbackSrc;delete this.dataset.fallbackSrc}">${thumbs}</div>`;
 }
 
 function priceBlock(p) {
@@ -212,16 +210,31 @@ function howItWorksBlock() {
 }
 
 function faqBlock(p) {
-  const name = p.title.replace(/\s+Blouse$/i, '');
+  const name = designName(p);
   const items = p.faqs.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('');
   return `<section class="product-faqs" aria-labelledby="product-faqs-title"><h2 id="product-faqs-title">${esc(name)} FAQs</h2><div class="faq">${items}</div></section>`;
 }
 
-function relatedBlock(p) {
-  const guide = p.category === 'bridal'
+/** A design-specific guide when one exists, otherwise the general guide for its category. */
+function relatedGuide(id, p) {
+  const specific = {
+    'emerald-jhumka-elegance': ['jhumka-blouse-back-designs-aari-work', 'Jhumka blouse back designs with Aari work'],
+  }[id];
+  if (specific && fs.existsSync(path.join(root, 'blog', specific[0], 'index.html'))) return [`/blog/${specific[0]}/`, specific[1]];
+  return p.category === 'bridal'
     ? ['/blog/how-to-choose-aari-embroidery-bridal-blouse/', 'How to choose an Aari embroidery style for your wedding blouse']
     : ['/blog/choose-aari-work-wedding-saree-colour/', 'How to choose Aari work colours for your wedding saree'];
-  return `<section class="related-guide" aria-label="Related guide"><span class="related-guide-label">From our blog</span><a class="related-guide-link" href="${guide[0]}"><span>Related guide</span><strong>${guide[1]}</strong></a></section>`;
+}
+
+/** Two other designs (same category first, then the closest price) and one guide, all from product.json. */
+function relatedBlock(id, p) {
+  const others = productIds.filter(other => other !== id).map(other => ({ id: other, ...products[other] }))
+    .sort((a, b) => (a.category === p.category ? 0 : 1) - (b.category === p.category ? 0 : 1) || Math.abs(a.price - p.price) - Math.abs(b.price - p.price))
+    .slice(0, 2);
+  const designs = others.map(o => `<li><a href="/explore/designs/${o.id}/">${esc(designName(o))}</a></li>`).join('');
+  const guide = relatedGuide(id, p);
+  return `<section class="related-designs" aria-labelledby="related-designs-title"><h2 id="related-designs-title">You may also like</h2><ul>${designs}</ul></section>`
+    + `<section class="related-guide" aria-label="Related guide"><span class="related-guide-label">From our blog</span><a class="related-guide-link" href="${guide[0]}"><span>Related guide</span><strong>${esc(guide[1])}</strong></a></section>`;
 }
 
 function productSchema(id, p) {
@@ -230,7 +243,7 @@ function productSchema(id, p) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name: `${p.title.replace(/\s+Blouse$/i, '')} – Aari embroidery on your blouse`,
+    name: `${designName(p)} – Aari embroidery on your blouse`,
     description: `Hand Aari embroidery service: we embroider this design on the blouse you send us. ${p.description}`,
     image: p.images.map(file => `${SITE}/explore/designs/${id}/${webp(file)}`),
     sku: id,
@@ -283,7 +296,7 @@ function syncProduct(html, id, file) {
   html = setBlock(html, 'product-how-it-works', howItWorksBlock(), { file, insert: (h, b) => h.replace('<!-- product-contact-actions:end -->', `<!-- product-contact-actions:end -->${b}`) });
   html = setBlock(html, 'product-faqs', faqBlock(p), { file, fallback: /<section><h2>[^<]*FAQs<\/h2>[\s\S]*?<\/section>/ });
   html = setBlock(html, 'testimonials', testimonialsBlock(), { file, insert: (h, b) => h.replace(/(<!-- product-faqs:start -->)/, `${b}$1`) });
-  html = setBlock(html, 'product-related', relatedBlock(p), { file, insert: (h, b) => h.replace(/<\/main>/, `${b}</main>`) });
+  html = setBlock(html, 'product-related', relatedBlock(id, p), { file, insert: (h, b) => h.replace(/<\/main>/, `${b}</main>`) });
   html = setBlock(html, 'product-schema', jsonLd(productSchema(id, p), 'data-product'), {
     file, fallback: /<script type="application\/ld\+json">\{"@context":"https:\/\/schema\.org","@type":"Product"[\s\S]*?<\/script>/,
   });
@@ -304,15 +317,13 @@ function priceTableBlock() {
     if (!list.length) return '';
     const lo = list[0].price; const hi = list[list.length - 1].price;
     const range = lo === hi ? `from ${rupees(lo)}` : `${rupees(lo)}–${rupees(hi)}`;
-    const links = list.map(p => `<a href="/explore/designs/${p.id}/">${esc(p.title.replace(/\s+Blouse$/i, ''))}</a> (${rupees(p.price)})`).join(', ');
+    const links = list.map(p => `<a href="/explore/designs/${p.id}/">${esc(designName(p))}</a> (${rupees(p.price)})`).join(', ');
     return `<tr><th scope="row">${name}</th><td>${range}</td><td>${scope}</td><td>${links}</td></tr>`;
   }).join('');
   return `<div class="price-table-wrap"><table class="price-table"><caption>Khadeeja Designs Aari embroidery prices (embroidery on your blouse; blouse not included; courier outside Trichy quoted separately)</caption><thead><tr><th scope="col">Work level</th><th scope="col">Price</th><th scope="col">Typical coverage</th><th scope="col">Our designs</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 /* ------------------------------------------------------------------ FAQ schema */
-
-const plain = fragment => fragment.replace(/<\/?(?:a|strong|em|span|b|i|code)\b[^>]*>/gi, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
 
 /** FAQPage JSON-LD is rebuilt from the visible answers so the two can never disagree. */
 function syncFaqSchema(html, file) {
@@ -328,8 +339,6 @@ function syncFaqSchema(html, file) {
     file, fallback: /<script type="application\/ld\+json">\s*\{\s*"@context":\s*"https:\/\/schema\.org",\s*"@type":\s*"FAQPage"[\s\S]*?<\/script>/,
   });
 }
-
-/* ------------------------------------------------------------------ per page */
 
 /* ------------------------------------------------------------------ blog articles */
 // The table of contents, "Continue reading" cards and community links are written into each
@@ -406,6 +415,87 @@ function syncArticle(html, slug, file) {
   return html;
 }
 
+/* ------------------------------------------------------------------ WhatsApp CTAs on blog posts */
+
+/** Fixed WhatsApp + Call bar on every blog post: the same component as the product pages (.mobile-contact-bar, shown under 900px). */
+function articleContactBar(slug, title) {
+  const message = `Hi Khadeeja Designs, I read "${title}" (${SITE}/blog/${slug}/) and I'd like to ask about Aari work.`;
+  return `\n<div class="article-contact-bar mobile-contact-bar" role="group" aria-label="Contact Khadeeja Designs">`
+    + `<a class="button button--gold mobile-contact-bar__whatsapp whatsapp-link" href="${esc(whatsappUrl(message))}" aria-label="Ask Khadeeja Designs on WhatsApp" data-contact-method="whatsapp" data-placement="sticky"><span class="whatsapp-label">WhatsApp</span></a>`
+    + `<a class="button button--ghost mobile-contact-bar__call" href="tel:+${WA_NUMBER}" aria-label="Call Khadeeja Designs at ${displayPhone}" data-contact-method="call" data-placement="sticky">Call</a>`
+    + '</div>\n';
+}
+
+/** In-article WhatsApp CTA, placed wherever an article has <!-- article-cta:start --><!-- article-cta:end -->. */
+function articleCtaBlock(slug, title) {
+  const message = `Hi Khadeeja Designs, I read "${title}" (${SITE}/blog/${slug}/). Can I send you a photo of my design?`;
+  return `<div class="article-note article-whatsapp-note"><p>Have a reference photo or your saree? Send it on WhatsApp and we will tell you what the design would take. We reply within ${esc(config.replyWindow)}.</p>`
+    + `<a class="button button--gold whatsapp-link article-whatsapp-button" href="${esc(whatsappUrl(message))}" data-contact-method="whatsapp" data-placement="inline" data-static-label>${WA_ICON}<span>Send a photo on WhatsApp</span></a></div>`;
+}
+
+const PRICE_BANDS = [
+  { key: 'light', heading: 'Light / accent work', wording: 'light' },
+  { key: 'medium', heading: 'Medium / balanced work', wording: 'medium' },
+  { key: 'heavy', heading: 'Heavy / bridal statement work', wording: 'heavy bridal' },
+];
+
+/** Price guide: one CTA after the intro and a quote link under each price band, each with its own pre-filled message. */
+function syncPriceGuideCtas(html, file) {
+  const intro = `<div class="article-note article-whatsapp-note"><p>Not sure which band fits your design? Send us a photo on WhatsApp. We reply within ${esc(config.replyWindow)}.</p>`
+    + `<a class="button button--gold whatsapp-link article-whatsapp-button" href="${esc(whatsappUrl("Hi, I saw the price guide. I'd like to know which price band fits my design."))}" data-contact-method="whatsapp" data-placement="intro" data-static-label>${WA_ICON}<span>Send a photo on WhatsApp</span></a></div>`;
+  html = setBlock(html, 'price-cta-intro', intro, {
+    file, insert: (h, b) => h.replace(/(<article class="article-copy">\s*<p>[\s\S]*?<\/p>)/, `$1${b}`),
+  });
+  for (const band of PRICE_BANDS) {
+    const message = `Hi, I saw the price guide. I'd like a quote for ${band.wording} Aari work.`;
+    const link = `<p class="article-whatsapp-quote"><a class="whatsapp-link" href="${esc(whatsappUrl(message))}" data-contact-method="whatsapp" data-placement="band_${band.key}" data-static-label>${WA_ICON}<span>Ask for a quote on WhatsApp</span></a></p>`;
+    const heading = new RegExp(`(<h3>${band.heading.replace(/[/]/g, '\\/')}<\\/h3>\\s*<p>[\\s\\S]*?<\\/p>)`);
+    html = setBlock(html, `price-cta-${band.key}`, link, { file, insert: (h, b) => h.replace(heading, `$1${b}`) });
+  }
+  return html;
+}
+
+/* ------------------------------------------------------------------ BlogPosting schema */
+
+const metaContentOf = (html, prop) => (html.match(new RegExp(`<meta (?:property|name)="${prop}" content="([^"]*)"`)) || [])[1];
+const ORG_REF = { '@type': 'Organization', '@id': biz.id, name: biz.name, url: biz.url, logo: biz.logo };
+
+/**
+ * BlogPosting built from the page itself: <h1>, meta description, hero image, og:image and dates.
+ * datePublished = <time datetime>; dateModified = <meta property="article:modified_time">, which is
+ * edited by hand when the article content changes (a git date would differ on Netlify's clone).
+ */
+function syncArticleSchema(html, slug, file) {
+  const url = `${SITE}/blog/${slug}/`;
+  const published = (html.match(/<time\b[^>]*datetime="([^"]+)"/) || [])[1];
+  const legacyModified = (html.match(/"dateModified":"([^"]+)"/) || [])[1];
+  let modified = metaContentOf(html, 'article:modified_time');
+  if (!modified) {
+    modified = legacyModified || published;
+    html = html.replace(/(<meta property="article:published_time" content="[^"]*">)/, `$1\n<meta property="article:modified_time" content="${modified}">`);
+  }
+  const h1 = (html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '';
+  const hero = heroImageOf(html);
+  const og = metaContentOf(html, 'og:image');
+  const images = [hero && `${url}${hero}`, og].filter(Boolean);
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: plain(h1),
+    description: metaContentOf(html, 'description'),
+    image: [...new Set(images)],
+    datePublished: published,
+    dateModified: modified,
+    author: ORG_REF,
+    publisher: ORG_REF,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    inLanguage: 'en-IN',
+  };
+  return setBlock(html, 'article-schema', jsonLd(schema, 'data-article'), {
+    file, fallback: /<script type="application\/ld\+json">\{"@context":"https:\/\/schema\.org","@type":"Article"[\s\S]*?<\/script>/,
+  });
+}
+
 function ogImageFor(rel) {
   const product = rel.match(/^explore\/designs\/([a-z0-9-]+)\/index\.html$/);
   if (product && fs.existsSync(path.join(root, 'explore/designs', product[1], 'og.jpg'))) return `${SITE}/explore/designs/${product[1]}/og.jpg`;
@@ -415,8 +505,8 @@ function ogImageFor(rel) {
 }
 
 let changed = 0;
-for (const abs of walk(root)) {
-  const rel = path.relative(root, abs).split(path.sep).join('/');
+for (const abs of walk()) {
+  const rel = relPath(abs);
   let html = fs.readFileSync(abs, 'utf8');
   const before = html;
   const active = (html.match(/initPage\('([a-z]*)'\)/) || [])[1] || '';
@@ -443,6 +533,15 @@ for (const abs of walk(root)) {
 
   const articleSlug = (rel.match(/^blog\/([a-z0-9-]+)\/index\.html$/) || [])[1];
   if (articleSlug) html = syncArticle(html, articleSlug, rel);
+  const article = articleSlug && blogArticles.find(a => a.slug === articleSlug);
+  if (article) {
+    html = setBlock(html, 'article-contact-bar', articleContactBar(article.slug, article.title), {
+      file: rel, insert: (h, b) => h.replace(/<\/main>/, `</main>${b}`),
+    });
+  }
+  if (article && /<!-- article-cta:start -->/.test(html)) html = setBlock(html, 'article-cta', articleCtaBlock(article.slug, article.title), { file: rel });
+  if (articleSlug === 'aari-work-blouse-price-guide') html = syncPriceGuideCtas(html, rel);
+  if (article) html = syncArticleSchema(html, articleSlug, rel);
 
   if (html !== before) { fs.writeFileSync(abs, html); changed += 1; }
 }
