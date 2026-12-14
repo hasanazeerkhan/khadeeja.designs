@@ -459,6 +459,12 @@ function syncPriceGuideCtas(html, file) {
 
 const metaContentOf = (html, prop) => (html.match(new RegExp(`<meta (?:property|name)="${prop}" content="([^"]*)"`)) || [])[1];
 const ORG_REF = { '@type': 'Organization', '@id': biz.id, name: biz.name, url: biz.url, logo: biz.logo };
+// Blog posts are bylined to the person who does the work (site-config.json author), not just the business.
+const AUTHOR_REF = config.author ? {
+  '@type': 'Person', '@id': `${SITE}/#author`, name: config.author.name, jobTitle: config.author.jobTitle,
+  description: `${config.author.jobTitle} since ${config.author.since}, working at ${biz.name} in Trichy.`,
+  url: `${SITE}/contact/#about`, worksFor: ORG_REF,
+} : ORG_REF;
 
 /**
  * BlogPosting built from the page itself: <h1>, meta description, hero image, og:image and dates.
@@ -486,7 +492,7 @@ function syncArticleSchema(html, slug, file) {
     image: [...new Set(images)],
     datePublished: published,
     dateModified: modified,
-    author: ORG_REF,
+    author: AUTHOR_REF,
     publisher: ORG_REF,
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
     inLanguage: 'en-IN',
