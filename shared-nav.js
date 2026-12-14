@@ -2,8 +2,9 @@
  * Khadeeja Designs shared site shell.
  *
  * Nav, footer, galleries, reviews, alt text, image sizes and all JSON-LD are written into the HTML at
- * build time (tools/sync-site.js). This file only adds behaviour: the mobile menu, the gallery and
- * review controls, campaign-parameter carry-over and analytics events.
+ * build time (tools/sync-site.js). This file only adds behaviour: the mobile menu, the gallery, zoom,
+ * front/back compare and review controls, page-to-page photo transitions, campaign-parameter
+ * carry-over and analytics events.
  */
 
 const CAMPAIGN_KEY = 'kd-campaign';
@@ -17,6 +18,8 @@ function initPage() {
   installContactLinkTracking();
   trackDesignView();
   initProductGallery();
+  initProductZoom();
+  initFrontBackCompare();
   initTestimonials();
 }
 
@@ -86,6 +89,175 @@ function initTestimonials() {
   });
 }
 
+/* Zoom on the main design photo. Mouse: hover to zoom, the zoom follows the pointer.
+   Touch: tap to zoom, drag to look around, tap again to close. Keyboard: the Zoom button, then arrow keys. */
+function initProductZoom() {
+  const photo = document.querySelector('main.product .photo');
+  const img = photo?.querySelector(':scope > img');
+  if (!img) return;
+  const pane = document.createElement('div');
+  pane.className = 'photo-zoom';
+  pane.setAttribute('aria-hidden', 'true');
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'photo-zoom__toggle';
+  toggle.setAttribute('aria-pressed', 'false');
+  toggle.setAttribute('aria-label', 'Zoom in on the embroidery; use arrow keys to look around');
+  toggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg><span>Zoom</span>';
+  img.after(pane, toggle);
+  photo.classList.add('has-zoom');
+
+  let active = false;
+  let pos = { x: 50, y: 50 };
+  let tracked = false;
+  let drag = null;
+  const place = (x, y) => {
+    pos = { x: Math.min(100, Math.max(0, x)), y: Math.min(100, Math.max(0, y)) };
+    pane.style.backgroundPosition = `${pos.x}% ${pos.y}%`;
+  };
+  const fromEvent = event => {
+    const box = pane.getBoundingClientRect();
+    place((event.clientX - box.left) / box.width * 100, (event.clientY - box.top) / box.height * 100);
+  };
+  const open = (event, how) => {
+    if (photo.classList.contains('is-comparing')) return;
+    pane.style.backgroundImage = `url("${new URL(img.getAttribute('src'), window.location.href).href}")`;
+    active = true;
+    photo.classList.add('is-zoomed');
+    toggle.setAttribute('aria-pressed', 'true');
+    if (event) fromEvent(event); else place(50, 50);
+    if (!tracked) { tracked = true; window.kdTrack?.('design_zoom_used', { zoom_input: how }); }
+  };
+  const close = () => {
+    active = false;
+    photo.classList.remove('is-zoomed');
+    toggle.setAttribute('aria-pressed', 'false');
+  };
+
+  img.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') open(event, 'mouse'); });
+  img.addEventListener('click', event => { if (event.pointerType !== 'mouse') open(event, 'touch'); });
+  pane.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') close(); });
+  pane.addEventListener('pointerdown', event => { drag = { x: event.clientX, y: event.clientY, moved: false }; });
+  pane.addEventListener('pointermove', event => {
+    if (!active) return;
+    if (event.pointerType === 'mouse') { fromEvent(event); return; }
+    if (!drag) return;
+    // Touch: drag the photo like a magnifier, so the finger never hides the part being looked at.
+    const box = pane.getBoundingClientRect();
+    place(pos.x - (event.clientX - drag.x) / box.width * 160, pos.y - (event.clientY - drag.y) / box.height * 160);
+    drag.moved = drag.moved || Math.abs(event.clientX - drag.x) + Math.abs(event.clientY - drag.y) > 6;
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+  });
+  pane.addEventListener('pointerup', event => {
+    if (event.pointerType !== 'mouse' && drag && !drag.moved) close();
+    drag = null;
+  });
+  toggle.addEventListener('click', () => (active ? close() : open(null, 'button')));
+  toggle.addEventListener('keydown', event => {
+    if (!active) return;
+    const step = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[event.key];
+    if (step) { event.preventDefault(); place(pos.x + step[0], pos.y + step[1]); }
+    if (event.key === 'Escape') close();
+  });
+  photo.querySelectorAll('.product-gallery__thumbnail').forEach(button => button.addEventListener('click', close));
+}
+
+/* Front and back in one frame with a divider to drag (a range input, so it also works by keyboard). */
+function initFrontBackCompare() {
+  const photo = document.querySelector('main.product .photo');
+  const img = photo?.querySelector(':scope > img');
+  const group = photo?.querySelector('.product-gallery__thumbnails');
+  const buttons = group ? [...group.querySelectorAll('.product-gallery__thumbnail')] : [];
+  const front = buttons.find(b => /front/i.test(b.getAttribute('aria-label') || ''));
+  const back = buttons.find(b => /back/i.test(b.getAttribute('aria-label') || ''));
+  if (!img || !front || !back) return;
+
+  const compare = document.createElement('button');
+  compare.type = 'button';
+  compare.className = 'product-gallery__thumbnail product-gallery__compare';
+  compare.setAttribute('aria-pressed', 'false');
+  compare.setAttribute('aria-label', 'Compare the front and back');
+  compare.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 2v20M8 10l-2 2 2 2M16 10l2 2-2 2"/></svg><span>Front / back</span>';
+  group.appendChild(compare);
+
+  let view = null;
+  let tracked = false;
+  const picture = button => {
+    const el = document.createElement('img');
+    el.className = 'photo-compare__img';
+    el.src = button.dataset.src;
+    if (button.dataset.srcset) el.srcset = button.dataset.srcset;
+    el.sizes = img.sizes;
+    el.alt = '';
+    el.width = 1254;
+    el.height = 1254;
+    return el;
+  };
+  function open() {
+    if (photo.classList.contains('is-zoomed')) photo.querySelector('.photo-zoom__toggle')?.click();
+    view = document.createElement('div');
+    view.className = 'photo-compare';
+    view.style.setProperty('--pos', '50%');
+    const backLayer = document.createElement('div');
+    backLayer.className = 'photo-compare__back';
+    backLayer.appendChild(picture(back));
+    const range = document.createElement('input');
+    range.type = 'range';
+    range.min = '0';
+    range.max = '100';
+    range.value = '50';
+    range.className = 'photo-compare__range';
+    range.setAttribute('aria-label', 'Drag to compare the front (left) and back (right) of this design');
+    range.addEventListener('input', () => view.style.setProperty('--pos', `${range.value}%`));
+    view.append(picture(front), backLayer, range);
+    view.insertAdjacentHTML('beforeend', '<span class="photo-compare__label photo-compare__label--front" aria-hidden="true">Front</span><span class="photo-compare__label photo-compare__label--back" aria-hidden="true">Back</span><span class="photo-compare__handle" aria-hidden="true"></span>');
+    img.after(view);
+    photo.classList.add('is-comparing');
+    buttons.forEach(b => b.classList.remove('is-active'));
+    compare.classList.add('is-active');
+    compare.setAttribute('aria-pressed', 'true');
+    if (!tracked) { tracked = true; window.kdTrack?.('design_compare_used'); }
+  }
+  function close() {
+    view?.remove();
+    view = null;
+    photo.classList.remove('is-comparing');
+    compare.classList.remove('is-active');
+    compare.setAttribute('aria-pressed', 'false');
+    const shown = buttons.find(b => b.dataset.src === img.getAttribute('src'));
+    buttons.forEach(b => b.classList.toggle('is-active', b === shown));
+  }
+  compare.addEventListener('click', () => (view ? close() : open()));
+  buttons.forEach(button => button.addEventListener('click', () => { if (view) close(); }));
+}
+
+/* ------------------------------------------------------------------ page transitions */
+
+/* Following a design card, its photo grows into the design page's main photo (and shrinks back on the
+   way back). Pages opt in with @view-transition in shared.css; the design page's photo carries
+   view-transition-name: design-photo (product-page.css) and this names the matching card photo. */
+const DESIGN_PATH = /^\/explore\/designs\/[^/]+\/$/;
+
+function nameDesignPhoto(pathname, transition) {
+  document.querySelectorAll('img[style*="view-transition-name"]').forEach(img => { img.style.viewTransitionName = ''; });
+  if (!transition || document.querySelector('main.product') || !DESIGN_PATH.test(pathname)) return;
+  const link = [...document.querySelectorAll('a[href*="/explore/designs/"]')]
+    .find(a => a.pathname === pathname && a.querySelector('img') && a.offsetParent !== null);
+  const img = link?.querySelector('img');
+  if (!img) return;
+  img.style.viewTransitionName = 'design-photo';
+  transition.finished.finally(() => { img.style.viewTransitionName = ''; });
+}
+window.addEventListener('pageswap', event => {
+  const url = event.activation?.entry?.url;
+  if (url) nameDesignPhoto(new URL(url).pathname, event.viewTransition);
+});
+window.addEventListener('pagereveal', event => {
+  const from = window.navigation?.activation?.from?.url;
+  if (from) nameDesignPhoto(new URL(from).pathname, event.viewTransition);
+});
+
 /* ------------------------------------------------------------------ campaign parameters */
 
 function campaignParamsFrom(params) {
@@ -130,7 +302,36 @@ function getCampaignParams() {
   return Object.fromEntries(campaign);
 }
 
+/* ------------------------------------------------------------------ thread vines */
+
+/* Gold thread vines (.kd-vine, written by tools/sync-site.js) stitch themselves in when they scroll
+   into view, then a glint runs along the thread while they stay on screen. The site-head block sets
+   html.vine-ready only when motion is allowed; without it the vines are simply shown drawn. */
+(function initThreadVines() {
+  if (!document.documentElement.classList.contains('vine-ready')) return;
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      entry.target.classList.toggle('is-live', entry.isIntersecting);
+      if (entry.isIntersecting) entry.target.classList.add('is-drawn');
+    }
+  }, { threshold: 0.25 });
+  const watch = () => document.querySelectorAll('.kd-vine').forEach(vine => observer.observe(vine));
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch, { once: true });
+  else watch();
+})();
+
 /* ------------------------------------------------------------------ analytics */
+
+/* Interaction events for Microsoft Clarity (custom events plus session tags), e.g. planner_used or
+   design_zoom_used. Clarity queues calls made before its script loads (stub in the site-head block). */
+function trackUx(event, tags = {}) {
+  if (typeof window.clarity !== 'function') return;
+  for (const [key, value] of Object.entries(tags)) {
+    if (value != null) window.clarity('set', key, String(value));
+  }
+  window.clarity('event', event);
+}
+window.kdTrack = trackUx;
 
 function trackMarketingEvent(pixelEvent, gaEvent, parameters) {
   if (typeof window.fbq === 'function') window.fbq('track', pixelEvent, parameters);

@@ -14,6 +14,7 @@
  *   ordering-steps   "How ordering works" (home, contact)
  *   product-*        gallery, price + offer note, pricing scope, how-it-works strip, FAQs, related designs + guide, Product JSON-LD
  *   price-table      price bands on the price guide (from product.json)
+ *   thread-vine      decorative gold thread SVG, any number per page (also built into the footer)
  *   faq-schema       FAQPage JSON-LD rebuilt from the visible <details> on any page that has one
  *   article-*        blog TOC, "Continue reading", WhatsApp bar + CTA, BlogPosting JSON-LD
  *   price-cta-*      WhatsApp CTAs on the price guide
@@ -101,7 +102,9 @@ function headBlock(ogImage) {
   const ga = String(a.gaMeasurementId || '').trim();
   const pixel = String(a.metaPixelId || '').trim();
   const clarity = String(a.clarityId || '').trim();
-  const parts = ['\n'];
+  // Thread vines (threadVineSvg) start undrawn only where shared-nav.js will draw them in; set here,
+  // before first paint, so a vine already in view never flashes drawn and then redraws.
+  const parts = ['\n', `<script>if(window.IntersectionObserver&&matchMedia('(prefers-reduced-motion: no-preference)').matches)document.documentElement.classList.add('vine-ready');</script>\n`];
   if (pixel || ga || clarity) {
     // Analytics load on the visitor's first interaction (scroll, pointer, tap or key), not at page
     // load: the third-party scripts and their cookies stay off the critical path and out of
@@ -126,6 +129,7 @@ function headBlock(ogImage) {
 const NAV_PAGES = [
   { id: 'home', label: 'Home', href: '/' },
   { id: 'explore', label: 'Explore Designs', href: '/explore/' },
+  { id: 'design', label: 'Design Yours', href: '/design-your-aari-work-blouse/' },
   { id: 'bridal', label: 'Bridal', href: '/bridal-aari-blouse/' },
   { id: 'trichy', label: 'Trichy Studio', href: '/aari-work-trichy/' },
   { id: 'blog', label: 'Blog', href: '/blog/' },
@@ -146,10 +150,32 @@ const ICONS = {
   medium: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h4.3l3.8 9.2L13.9 5H17v14h-3v-8l-3.1 8H8.8L5.7 11v8H2V5Z"></path><circle cx="20" cy="8" r="2"></circle><circle cx="20" cy="16" r="2"></circle></svg>',
 };
 
+/* ------------------------------------------------------------------ thread vine */
+
+/**
+ * Decorative gold Aari thread: one chain-stitch vine with three tendrils and five beads, the shape
+ * from the homepage hero. Written into the footer and the article CTA here, and wherever a page has
+ * <!-- thread-vine:start --><!-- thread-vine:end --> (inside a .vine wrapper that positions it).
+ * shared-nav.js stitches it in when it scrolls into view and runs a glint along the thread;
+ * without JS or with reduced motion it is simply shown drawn. Styles: .vine / .kd-vine in shared.css.
+ */
+const VINE_MAIN = 'M0 196 C120 206 180 122 290 140 C390 156 430 212 540 182 C620 160 660 108 760 118';
+const VINE_TENDRILS = ['M290 140 C298 110 328 94 356 104', 'M540 182 C546 150 574 134 600 140', 'M160 168 C150 142 126 132 104 140'];
+const VINE_BEADS = [[356, 104, 3.4], [600, 140, 3.4], [104, 140, 3.4], [430, 194, 2.6], [700, 112, 2.6]];
+
+function threadVineSvg() {
+  return '<svg class="kd-vine" viewBox="0 0 760 220" aria-hidden="true" focusable="false">'
+    + `<path class="kd-vine__main" pathLength="1" d="${VINE_MAIN}"/>`
+    + VINE_TENDRILS.map(d => `<path class="kd-vine__tendril" pathLength="1" d="${d}"/>`).join('')
+    + `<path class="kd-vine__glint" pathLength="1" d="${VINE_MAIN}"/>`
+    + VINE_BEADS.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')
+    + '</svg>';
+}
+
 function footerBlock() {
-  const nav = [['/explore/', 'Explore Designs'], ['/bridal-aari-blouse/', 'Bridal Aari Blouses'], ['/aari-work-trichy/', 'Visit our Trichy studio'], ['/blog/', 'Blog'], ['/contact/#about', 'About'], ['/faq/', 'FAQ'], ['/contact/', 'Contact']]
+  const nav = [['/explore/', 'Explore Designs'], ['/design-your-aari-work-blouse/', 'Aari Blouse Design Planner'], ['/bridal-aari-blouse/', 'Bridal Aari Blouses'], ['/aari-work-trichy/', 'Visit our Trichy studio'], ['/blog/', 'Blog'], ['/contact/#about', 'About'], ['/faq/', 'FAQ'], ['/contact/', 'Contact']]
     .map(([href, label]) => `<a href="${href}">${label}</a>`).join('<span class="footer-separator" aria-hidden="true">·</span>');
-  return `<footer><div class="footer-main"><div class="footer-signature"><a class="footer-brand" href="/">Khadeeja Designs</a><p class="footer-tagline">Boutique Aari embroidery, handcrafted in Trichy</p><address class="footer-contact"><a class="footer-address" href="/aari-work-trichy/"><span>${esc(biz.streetAddress)},</span> <span>${esc(biz.cityDisplay)} ${esc(biz.postalCode)}, Tamil Nadu</span></a><span class="footer-contact-line"><a href="tel:${esc(biz.telephone)}" data-contact-method="call">${displayPhone}</a><span class="footer-separator" aria-hidden="true">·</span><span data-studio-hours-static>${esc(config.studioHours)}</span></span></address></div><nav class="footer-nav" aria-label="Footer navigation">${nav}</nav><nav class="footer-social" aria-label="Social and community links"><a href="https://instagram.com/khadeeja.designs" target="_blank" rel="noopener noreferrer" aria-label="Instagram profile of Khadeeja Designs">${ICONS.instagram}<span>Instagram</span></a><a href="https://www.reddit.com/r/AariEmbroidery/" target="_blank" rel="noopener noreferrer" aria-label="Visit the r/AariEmbroidery community">${ICONS.reddit}<span>r/AariEmbroidery</span></a><a href="https://medium.com/@khadeejadesigns" target="_blank" rel="me noopener noreferrer" aria-label="Medium articles by Khadeeja Designs">${ICONS.medium}<span>Medium</span></a></nav></div><div class="footer-bottom"><span class="footer-copy">&copy; Khadeeja Designs. All rights reserved.</span><span class="footer-bottom-separator" aria-hidden="true">·</span><div class="footer-legal"><a href="/policies/">Order &amp; refund policy</a><span class="footer-bottom-separator" aria-hidden="true">·</span><a href="/privacy/">Privacy Policy</a></div></div></footer>`;
+  return `<footer><div class="vine vine--footer" aria-hidden="true">${threadVineSvg()}</div><div class="footer-main"><div class="footer-signature"><a class="footer-brand" href="/">Khadeeja Designs</a><p class="footer-tagline">Boutique Aari embroidery, handcrafted in Trichy</p><address class="footer-contact"><a class="footer-address" href="/aari-work-trichy/"><span>${esc(biz.streetAddress)},</span> <span>${esc(biz.cityDisplay)} ${esc(biz.postalCode)}, Tamil Nadu</span></a><span class="footer-contact-line"><a href="tel:${esc(biz.telephone)}" data-contact-method="call">${displayPhone}</a><span class="footer-separator" aria-hidden="true">·</span><span data-studio-hours-static>${esc(config.studioHours)}</span></span></address></div><nav class="footer-nav" aria-label="Footer navigation">${nav}</nav><nav class="footer-social" aria-label="Social and community links"><a href="https://instagram.com/khadeeja.designs" target="_blank" rel="noopener noreferrer" aria-label="Instagram profile of Khadeeja Designs">${ICONS.instagram}<span>Instagram</span></a><a href="https://www.reddit.com/r/AariEmbroidery/" target="_blank" rel="noopener noreferrer" aria-label="Visit the r/AariEmbroidery community">${ICONS.reddit}<span>r/AariEmbroidery</span></a><a href="https://medium.com/@khadeejadesigns" target="_blank" rel="me noopener noreferrer" aria-label="Medium articles by Khadeeja Designs">${ICONS.medium}<span>Medium</span></a></nav></div><div class="footer-bottom"><span class="footer-copy">&copy; Khadeeja Designs. All rights reserved.</span><span class="footer-bottom-separator" aria-hidden="true">·</span><div class="footer-legal"><a href="/policies/">Order &amp; refund policy</a><span class="footer-bottom-separator" aria-hidden="true">·</span><a href="/privacy/">Privacy Policy</a></div></div></footer>`;
 }
 
 function testimonialsBlock(list = config.testimonials) {
@@ -367,7 +393,7 @@ function articleContinueBlock(slug) {
     : i === last
       ? card(blogArticles[i - 1], '← Previous article', 'article-pagination-link--previous') + card(blogArticles[i - 2], 'Also read', 'article-pagination-link--next')
       : card(blogArticles[i - 1], '← Previous article', 'article-pagination-link--previous') + card(blogArticles[i + 1], 'Next article →', 'article-pagination-link--next');
-  return `<nav class="article-pagination" aria-label="Continue reading"><span class="article-pagination-label">Continue reading</span>${cards}</nav>`
+  return `<div class="vine vine--continue" aria-hidden="true">${threadVineSvg()}</div><nav class="article-pagination" aria-label="Continue reading"><span class="article-pagination-label">Continue reading</span>${cards}</nav>`
     + `<section class="article-community" aria-labelledby="article-community-title"><h2 id="article-community-title">Continue the conversation &amp; read more</h2><p>Discuss Aari embroidery techniques, bridal blouse styling, or share your thoughts with our community.</p><div class="article-community-links"><a href="https://www.reddit.com/r/AariEmbroidery/" target="_blank" rel="noopener noreferrer" aria-label="Discuss Aari embroidery in the r/AariEmbroidery community">Join the community thread ↗</a><a href="https://medium.com/@khadeejadesigns" target="_blank" rel="noopener noreferrer" aria-label="Follow Khadeeja Designs articles on Medium">Follow our articles on Medium ↗</a></div></section>`;
 }
 
@@ -429,7 +455,7 @@ function articleContactBar(slug, title) {
 /** In-article WhatsApp CTA, placed wherever an article has <!-- article-cta:start --><!-- article-cta:end -->. */
 function articleCtaBlock(slug, title) {
   const message = `Hi Khadeeja Designs, I read "${title}" (${SITE}/blog/${slug}/). Can I send you a photo of my design?`;
-  return `<div class="article-note article-whatsapp-note"><p>Have a reference photo or your saree? Send it on WhatsApp and we will tell you what the design would take. We reply within ${esc(config.replyWindow)}.</p>`
+  return `<div class="article-note article-whatsapp-note"><div class="vine vine--note" aria-hidden="true">${threadVineSvg()}</div><p>Have a reference photo or your saree? Send it on WhatsApp and we will tell you what the design would take. We reply within ${esc(config.replyWindow)}.</p>`
     + `<a class="button button--gold whatsapp-link article-whatsapp-button" href="${esc(whatsappUrl(message))}" data-contact-method="whatsapp" data-placement="inline" data-static-label>${WA_ICON}<span>Send a photo on WhatsApp</span></a></div>`;
 }
 
@@ -532,6 +558,7 @@ for (const abs of walk()) {
   if (/<!-- ordering-steps:start -->/.test(html)) html = setBlock(html, 'ordering-steps', orderingStepsBlock(), { file: rel });
 
   if (/<!-- price-table:start -->/.test(html)) html = setBlock(html, 'price-table', priceTableBlock(), { file: rel });
+  html = html.replace(/<!-- thread-vine:start -->[\s\S]*?<!-- thread-vine:end -->/g, () => `<!-- thread-vine:start -->${threadVineSvg()}<!-- thread-vine:end -->`);
   if (/"@type":\s*"FAQPage"/.test(html)) html = syncFaqSchema(html, rel);
 
   const productId = (rel.match(/^explore\/designs\/([a-z0-9-]+)\/index\.html$/) || [])[1];

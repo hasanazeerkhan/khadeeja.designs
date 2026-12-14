@@ -43,6 +43,11 @@ After adding a design or blog post, also run `python3 tools/make-og-images.py` t
 1200×630 JPG share image (WhatsApp does not reliably preview WebP) and the 240px gallery
 thumbnails (`<image stem>_240w.webp`), then build again so the product page uses them.
 
+To change the hero blouse photo, run `py tools/make-story-images.py <cut-out.png>` with a
+transparent-background PNG. It writes the hero sizes and the two extra images the homepage
+story draws from into `images/hero/`. The script is tuned to the current photo, so check the
+story on the homepage after swapping it.
+
 To switch on ad tracking, put the IDs in `site-config.json → analytics.metaPixelId` and
 `analytics.gaMeasurementId`, then build. A small inline script in every page's head queues the
 PageView and events immediately, then loads the Pixel, GA4 and Clarity scripts on the visitor's
@@ -64,7 +69,11 @@ khadeeja-designs/
 ├── thankyou/             Post-submission confirmation (`index.html`)
 ├── faq/                  Full FAQ page (`index.html`)
 ├── privacy/              Privacy policy (`index.html`)
+├── design-your-aari-work-blouse/  Blouse design planner + colour chart (landing page)
 ├── shared.css            Design system - shared by all pages
+├── home.css, home-motion.js       Homepage only: the scroll story and the sideways design row
+├── hero-3d.js            3D tilt for the hero blouse (home, bridal and Trichy pages)
+├── planner.css, planner.js, aari-motif.js  The blouse planner
 ├── shared-nav.js         Browser behaviour only: mobile menu, gallery, reviews, tracking
 ├── site-config.json      WhatsApp, reply window, ordering steps and testimonials
 ├── netlify.toml          Build command, redirects and security headers
@@ -75,6 +84,7 @@ khadeeja-designs/
 │       └── index.html   Published article
 │
 └── images/
+    ├── hero/             Hero blouse photo sizes + the plain/mask images the home story uses
     ├── blog/             Cover images for blog posts
     └── portfolio/        Any additional portfolio images
 ```

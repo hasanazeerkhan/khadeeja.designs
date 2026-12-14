@@ -26,7 +26,11 @@ generator instead, then rebuild.
 Generated blocks you'll see: `site-head`, `site-nav`, `site-footer` (every page);
 `product-*`, `faq-schema` (design pages); `article-toc`, `article-schema`, `article-continue`,
 `article-contact-bar`, `article-cta` (blog posts); `testimonials`, `ordering-steps`,
-`price-table`, `price-cta-*`, `contact-quick-links`, `contact-mobile-bar`.
+`price-table`, `price-cta-*`, `contact-quick-links`, `contact-mobile-bar`, and `thread-vine` (the
+decorative gold thread SVG; any number per page, each inside a hand-written
+`<div class="vine vine--hero|divider|inline …" aria-hidden="true">` that places it; the footer,
+article CTA and "Continue reading" blocks include one automatically). Styles are in `shared.css`
+(THREAD VINE); `shared-nav.js` draws it in on scroll.
 
 Content **outside** markers is hand-written and safe to edit directly: article bodies, page
 copy, `explore/index.html` design cards, `blog/index.html` cards, `llms.txt`.
@@ -47,6 +51,7 @@ Image tools need Pillow. On this Windows machine `python`/`python3` are Store st
 ```bash
 py tools/make-og-images.py        # og.jpg (1200x630) per design/post + _240w.webp gallery thumbs
 py tools/make-image-variants.py   # missing _240w/_360w design WebPs (--force to rebuild all)
+py tools/make-story-images.py <cutout.png>   # hero sizes + plain/mask images for the homepage story
 ```
 
 After the build, `git status` should show only the files you intended plus the generated
@@ -83,10 +88,18 @@ explore/designs/<id>/              index.html shell + product.json + images + og
 blog/index.html, blog/<slug>/      blog listing; each post is index.html + hero images + og.jpg
 blog/article.css, archive.js, article-navigation.js
 bridal-aari-blouse/, aari-work-trichy/   SEO landing pages
+design-your-aari-work-blouse/      SEO landing page + the blouse planner and colour-combination chart
 contact/ faq/ policies/ privacy/ thankyou/
 shared.css                         design system (tokens in :root: --gold, --black, --serif, --sans…)
 product-page.css                   design-page styles
-shared-nav.js                      browser behaviour only (menu, gallery, reviews, UTM carry-over, events)
+shared-nav.js                      browser behaviour only (menu, gallery, zoom, front/back compare, reviews,
+                                   card→design photo transition, UTM carry-over, events, kdTrack → Clarity)
+home.css, home-motion.js           homepage only: scroll story ("making": silk is cut on a table and sewn into the hero blouse, which stands up in 3D and turns while it is traced, stitched,
+                                   beaded and finished), pinned design gallery, planner teaser
+hero-3d.js                         depth for a hero photo in figure[data-depth] (home, bridal and Trichy heroes): rises, sways, leans to the mouse
+images/hero/                       hero blouse cut-out (home, bridal and Trichy heroes) and its plain/mask story images
+planner.css, planner.js            the blouse planner on /design-your-aari-work-blouse/ (chart "Try it" presets too)
+aari-motif.js                      motif artwork the planner draws
 fonts/                             self-hosted Cormorant Garamond + DM Sans WOFF2 (keep OFL files)
 .well-known/                       ai-catalog.json, ard.json
 llms.txt (hand-written), llms-full.txt (generated)
@@ -129,6 +142,12 @@ edit an existing article's text, bump its `article:modified_time`.
 
 ## Gotchas
 
+- **Homepage motion is decoration only.** `home-motion.js` pins sections only when the visitor allows
+  motion (it sets `html.motion-ready`); everything must still read as a normal page without it.
+  The planner's day counts (`data-work-days`, `data-courier-days`, `data-brief-days` on
+  `#plan` in `design-your-aari-work-blouse/index.html`) repeat the turnaround in
+  `site-config.json`: update both. That page's colour chart and level cards also name designs
+  and prices by hand; update them if a design is renamed, removed or repriced.
 - **Facts are duplicated in hand-written places.** `llms.txt`, `policies/`, `privacy/`, `faq/`
   and landing-page copy repeat prices, hours, turnaround and policy terms. When a fact in
   `site-config.json` or a price changes, grep for the old value across the repo.

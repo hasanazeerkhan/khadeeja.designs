@@ -84,6 +84,10 @@
 }
 
 html { scroll-behavior: smooth; }
+/* Soft crossfade between pages (Chromium and Safari 18.2+; other browsers navigate normally). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
 body {
   background: var(--black); font-family: var(--serif);
   color: var(--t1); min-height: 100vh; overflow-x: hidden;
@@ -574,3 +578,81 @@ footer { border-top: 1px solid var(--border); padding: 40px 52px 32px; margin-to
   text-underline-offset: 3px;
 }
 :where(p, li, dd, td, th, blockquote, figcaption, address, small, summary, .faq-a) a:not([class]):hover { color: var(--t1); }
+
+/* ── THREAD VINE ──
+   Decorative gold Aari thread (SVG from tools/sync-site.js threadVineSvg). The .vine wrapper places
+   it; html.vine-ready (site-head, motion allowed) starts it undrawn and shared-nav.js adds
+   .is-drawn when it scrolls into view, then .is-live runs a glint along the thread while visible. */
+.vine { pointer-events: none; }
+.kd-vine { display: block; width: 100%; height: auto; overflow: visible; }
+.kd-vine path { fill: none; stroke: var(--gold); stroke-width: 1.4; stroke-linecap: round; }
+.kd-vine circle { fill: var(--gold-light); }
+.kd-vine__glint { display: none; }
+
+.vine-ready .kd-vine path:not(.kd-vine__glint) { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.vine-ready .kd-vine circle { transform-box: fill-box; transform-origin: center; transform: scale(0); }
+.vine-ready .kd-vine.is-drawn .kd-vine__main { stroke-dashoffset: 0; transition: stroke-dashoffset 2.4s cubic-bezier(.6,.05,.25,1) .15s; }
+.vine-ready .kd-vine.is-drawn .kd-vine__tendril { stroke-dashoffset: 0; transition: stroke-dashoffset 1.3s cubic-bezier(.5,0,.25,1) 1.15s; }
+.vine-ready .kd-vine.is-drawn circle { transform: scale(1); transition: transform .45s cubic-bezier(.3,1.7,.5,1) 1.9s; }
+.vine-ready .kd-vine.is-drawn circle:nth-of-type(2) { transition-delay: 2.05s; }
+.vine-ready .kd-vine.is-drawn circle:nth-of-type(3) { transition-delay: 2.2s; }
+.vine-ready .kd-vine.is-drawn circle:nth-of-type(4) { transition-delay: 2.35s; }
+.vine-ready .kd-vine.is-drawn circle:nth-of-type(5) { transition-delay: 2.5s; }
+/* A short bright stitch travels along the thread, then rests; beads twinkle out of step. */
+.vine-ready .kd-vine.is-drawn .kd-vine__glint {
+  display: inline; stroke: #F6DC8C; stroke-width: 2.2; stroke-dasharray: .07 .93; stroke-dashoffset: .07;
+  filter: drop-shadow(0 0 3px rgba(246, 220, 140, .85));
+  animation: kd-glint 6s cubic-bezier(.45,0,.55,1) 2.8s infinite paused;
+}
+.vine-ready .kd-vine.is-drawn circle { animation: kd-twinkle 3.6s ease-in-out 3s infinite paused; }
+.vine-ready .kd-vine.is-drawn circle:nth-of-type(even) { animation-delay: 4.2s; }
+.vine-ready .kd-vine.is-live .kd-vine__glint,
+.vine-ready .kd-vine.is-live circle { animation-play-state: running; }
+@keyframes kd-glint { 0% { stroke-dashoffset: .07; } 55%, 100% { stroke-dashoffset: -1; } }
+@keyframes kd-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+/* Placements */
+.has-vine { position: relative; isolation: isolate; }
+.vine--hero { position: absolute; z-index: -1; right: 2%; bottom: 0; width: min(520px, 36%); opacity: .6; }
+.vine--top { top: 48px; bottom: auto; }
+.vine--hero.vine--flip .kd-vine, .vine--divider.vine--flip .kd-vine { transform: scaleX(-1); }
+.vine--divider { position: relative; z-index: 1; width: min(720px, 86%); margin: -46px auto -40px; opacity: .8; }
+.vine--footer { width: min(520px, 82%); margin: -18px auto 14px; opacity: .55; }
+.vine--note { width: 180px; margin: -6px 0 6px; opacity: .8; }
+@media (max-width: 900px) {
+  .vine--hero { position: relative; top: auto; right: auto; bottom: auto; width: calc(100% + 40px); margin: 14px -20px -18px; opacity: .45; }
+  .vine--divider { width: 100%; margin: -28px auto -24px; }
+  .vine--footer { margin: -14px auto 10px; }
+}
+
+/* Footer on phones: links wrap, so the "·" separators would dangle at line ends; space them instead. */
+@media (max-width: 700px) {
+  .footer-separator, .footer-bottom-separator { display: none; }
+  .footer-nav { gap: 6px 18px; }
+  .footer-contact-line { flex-direction: column; gap: 4px; }
+  .footer-bottom { flex-direction: column; gap: 6px; }
+  .footer-legal { gap: 18px; }
+}
+.vine--inline { width: min(520px, 86%); margin: 30px auto 0; opacity: .7; }
+.vine--continue { width: min(440px, 72%); margin: 12px auto 22px; opacity: .75; }
+
+/* ── HERO DEPTH (hero-3d.js adds .is-3d to figure[data-depth]) ──
+   The photo rises from a tilted pose, sways gently, leans toward the mouse (--rx, --ry) and tips back
+   as the hero scrolls away (--tz). A soft highlight follows the pointer (--lx, --ly); hero-3d.js masks it
+   to the photo (--depth-mask, --depth-fit, --depth-pos) so it only lights the blouse. */
+[data-depth].is-3d { perspective: 1000px; }
+/* the highlight (::after) turns with the photo so the two always line up */
+[data-depth].is-3d img, [data-depth].is-3d::after {
+  transform-origin: 50% 70%;
+  transform: translateZ(var(--tz, 0px)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .25s ease-out;
+  animation: kd-depth-rise 1.6s cubic-bezier(.2,.7,.2,1) both, kd-depth-sway 11s 1.6s ease-in-out infinite;
+}
+[data-depth].is-3d::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: soft-light;
+  background: radial-gradient(circle at var(--lx, 50%) var(--ly, 38%), rgba(255,236,190,.9), transparent 46%);
+  -webkit-mask: var(--depth-mask, linear-gradient(transparent, transparent)) var(--depth-pos, center) / var(--depth-fit, contain) no-repeat;
+  mask: var(--depth-mask, linear-gradient(transparent, transparent)) var(--depth-pos, center) / var(--depth-fit, contain) no-repeat;
+}
+@keyframes kd-depth-rise { from { rotate: x 55deg; translate: 0 8%; opacity: 0; } }
+@keyframes kd-depth-sway { 0%, 100% { rotate: y 0deg; } 25% { rotate: y -6deg; } 75% { rotate: y 6deg; } }

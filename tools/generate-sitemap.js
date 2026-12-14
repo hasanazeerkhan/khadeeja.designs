@@ -16,6 +16,7 @@ const pageRoots = [
   '/faq/',
   '/contact/',
   '/bridal-aari-blouse/',
+  '/design-your-aari-work-blouse/',
   '/policies/',
   '/aari-work-trichy/',
 ];

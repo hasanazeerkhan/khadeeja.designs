@@ -1,0 +1,99 @@
+/* ═══════════════════════════════════════
+   KHADEEJA DESIGNS - planner.css
+   The "Design your Aari work blouse" planner (planner.js + aari-motif.js) on
+   /design-your-aari-work-blouse/. Without JS the form and WhatsApp link still render;
+   the live preview and summary appear only once planner.js adds .planner--live.
+═══════════════════════════════════════ */
+
+.planner { border-top: 1px solid var(--border); padding: 60px 52px 68px; background-image: var(--gold-glow-right); }
+.planner__head h2 { margin: 0; font: 300 34px/1.1 var(--serif); }
+.planner__head h2 em { color: var(--gold-light); }
+.planner__lede { max-width: 620px; margin-top: 14px; color: var(--t2); font: 300 14px/1.8 var(--sans); }
+.planner__body {
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  gap: 56px; align-items: start; margin-top: 36px;
+}
+.planner__group { border: 0; margin: 0 0 26px; padding: 0; min-width: 0; }
+.planner__group legend, .planner__date-label {
+  display: block; margin-bottom: 12px; padding: 0;
+  color: var(--gold); font: 11px var(--sans); letter-spacing: .18em; text-transform: uppercase;
+}
+.planner__date-label small { color: var(--t3); letter-spacing: .06em; text-transform: none; }
+.planner input[type="radio"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+.planner__swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 12px 8px; }
+.swatch { display: flex; flex-direction: column; align-items: center; gap: 7px; cursor: pointer; }
+.swatch span {
+  width: 40px; height: 40px; border-radius: 50%; background: var(--c);
+  border: 1px solid rgba(255,255,255,.22); box-shadow: inset 0 -6px 10px rgba(0,0,0,.25);
+  transition: transform .2s, outline-color .2s; outline: 2px solid transparent; outline-offset: 3px;
+}
+.swatch em { color: var(--t3); font: normal 11px/1.2 var(--sans); text-align: center; }
+.swatch:hover span { transform: scale(1.08); }
+.swatch input:checked + span { outline-color: var(--gold-light); }
+.swatch input:checked ~ em { color: var(--t1); }
+.swatch input:focus-visible + span { outline-color: var(--t1); }
+
+.planner__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.planner__chips--stack { display: grid; }
+.chip { cursor: pointer; }
+.chip span {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  min-height: 44px; padding: 11px 16px; border: 1px solid var(--border-mid); border-radius: 999px;
+  color: var(--t2); font: 13px/1.3 var(--sans); transition: border-color .2s, background .2s, color .2s;
+}
+.planner__chips--stack .chip span { border-radius: var(--radius-card); }
+.chip small { color: var(--t3); font-size: 12px; }
+.chip:hover span { border-color: var(--gold-pale); color: var(--t1); }
+.chip input:checked + span { border-color: var(--gold); background: var(--gold-dim); color: var(--t1); }
+.chip input:focus-visible + span { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+.planner__date {
+  width: 100%; max-width: 280px; min-height: 46px; padding: 10px 14px;
+  border: 1px solid var(--border-mid); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--t1); font: 14px var(--sans); color-scheme: dark;
+}
+.planner__date:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+
+.planner__result { position: sticky; top: calc(var(--nav-h, 76px) + 24px); }
+.planner__preview {
+  aspect-ratio: 1 / 1; overflow: hidden; max-width: 460px;
+  border: 1px solid var(--border); border-radius: var(--radius-feature); background: var(--surface);
+}
+.planner__svg { display: block; width: 100%; height: 100%; }
+.planner:not(.planner--live) .planner__preview,
+.planner:not(.planner--live) .planner__summary { display: none; }
+.pl-part { transition: opacity .4s ease; }
+.pl-part.is-hidden { opacity: 0; }
+.pl-base { fill: none; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.pl-link { fill: none; stroke-width: 2.2; stroke-dasharray: 3.4 2.2; stroke-linecap: round; }
+.pl-part.is-drawing .pl-base { stroke-dasharray: 1; animation: pl-draw .9s cubic-bezier(.5,0,.2,1) both; }
+.pl-part.is-drawing .pl-link { animation: pl-fade .5s ease .55s both; }
+@keyframes pl-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes pl-fade { from { opacity: 0; } }
+.pl-bead { transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
+.pl-bead.is-on { transform: scale(1); }
+
+.planner__summary { margin-top: 18px; }
+.planner__choice { color: var(--t1); font: 400 19px/1.45 var(--serif); }
+.planner__timeline { margin-top: 10px; padding-left: 12px; border-left: 2px solid var(--gold); color: var(--gold-pale); font: 13px/1.7 var(--sans); }
+.planner__timeline.is-urgent { border-left-color: #E8A33D; color: #F2C27A; }
+.planner__examples { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 16px; color: var(--t3); font: 12px/1.6 var(--sans); }
+.planner__examples a {
+  padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px;
+  color: var(--t2); text-decoration: none; transition: border-color .2s, color .2s;
+}
+.planner__examples a:hover, .planner__examples a.is-match { border-color: var(--gold); color: var(--gold-light); }
+.planner__send { display: flex; align-items: center; justify-content: center; width: 100%; max-width: 460px; margin-top: 18px; text-align: center; white-space: normal; }
+.planner__note { max-width: 460px; margin-top: 12px; color: var(--t3); font: 11px/1.6 var(--sans); }
+
+@media (max-width: 900px) {
+  .planner { padding: 44px 20px 52px; }
+  .planner__head h2 { font-size: 28px; }
+  .planner__body { grid-template-columns: 1fr; gap: 8px; margin-top: 26px; }
+  .planner__result { display: contents; }
+  .planner__preview { order: -1; width: min(100%, 340px); margin: 0 auto 18px; }
+  .planner__swatches { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-part, .pl-bead { transition: none; }
+}
