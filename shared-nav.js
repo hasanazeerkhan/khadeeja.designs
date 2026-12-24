@@ -345,9 +345,13 @@ function installContactLinkTracking() {
   window.kdContactLinkTrackingInstalled = true;
   document.addEventListener('click', event => {
     if (!(event.target instanceof Element)) return;
+    const reel = event.target.closest('[data-reel-facade]');
+    if (reel) { trackClickEvent('reel_facade_click', reel.dataset.placement || 'reel'); return; }
     const link = event.target.closest('[data-contact-method]');
     if (!link) return;
     const method = link.dataset.contactMethod;
+    const placement = link.dataset.placement || 'inline';
+    if (method === 'directions') { trackClickEvent('directions_click', placement); return; }
     if (method !== 'whatsapp' && method !== 'call') return;
 
     const designName = document.querySelector('main.product .title')?.textContent.trim();
@@ -355,19 +359,21 @@ function installContactLinkTracking() {
       content_name: designName || 'Custom Aari embroidery',
       content_category: method === 'whatsapp' ? 'WhatsApp' : 'Phone'
     });
-    if (method === 'whatsapp') trackWhatsAppClick(link.dataset.placement || 'inline');
+    trackClickEvent(method === 'whatsapp' ? 'whatsapp_click' : 'call_click', placement);
   });
 }
 
-/* whatsapp_click {page_path, placement}: GA4, Meta Pixel (custom event) and Clarity.
-   GA4 and the Pixel only receive it once their IDs are set in site-config.json → analytics. */
-function trackWhatsAppClick(placement) {
-  const params = { page_path: window.location.pathname, placement };
-  if (typeof window.gtag === 'function') window.gtag('event', 'whatsapp_click', params);
-  if (typeof window.fbq === 'function') window.fbq('trackCustom', 'whatsapp_click', params);
+/* whatsapp_click, call_click, directions_click, reel_facade_click {page_path, placement, lang}:
+   GA4, Meta Pixel (custom event) and Clarity. GA4 and the Pixel only receive them once their IDs
+   are set in site-config.json → analytics. */
+function trackClickEvent(name, placement) {
+  const params = { page_path: window.location.pathname, placement, lang: document.documentElement.lang || 'en' };
+  if (typeof window.gtag === 'function') window.gtag('event', name, params);
+  if (typeof window.fbq === 'function') window.fbq('trackCustom', name, params);
   if (typeof window.clarity === 'function') {
-    window.clarity('set', 'whatsapp_placement', placement);
-    window.clarity('event', 'whatsapp_click');
+    window.clarity('set', `${name.replace(/_click$/, '')}_placement`, placement);
+    window.clarity('set', 'lang', params.lang);
+    window.clarity('event', name);
   }
 }
 
@@ -418,6 +424,13 @@ function decorateWhatsAppLinks() {
 
 /* ------------------------------------------------------------------ mobile menu */
 
+/* Labels for the menu's screen-reader text, in the page's language (Tamil pages: <html lang="ta">). */
+const MENU_LABELS = {
+  en: { dialog: 'Mobile navigation', open: 'Open navigation menu', close: 'Close navigation menu' },
+  ta: { dialog: 'மொபைல் வழிசெலுத்தல்', open: 'மெனு திறக்க', close: 'மெனு மூட' }
+};
+const menuLabels = () => MENU_LABELS[document.documentElement.lang === 'ta' ? 'ta' : 'en'];
+
 function toggleMobileMenu() {
   if (document.getElementById('mob-menu')) { closeMobileMenu(true); return; }
   const hamburger = document.querySelector('.hamburger');
@@ -426,7 +439,7 @@ function toggleMobileMenu() {
   menu.id = 'mob-menu';
   menu.setAttribute('role', 'dialog');
   menu.setAttribute('aria-modal', 'true');
-  menu.setAttribute('aria-label', 'Mobile navigation');
+  menu.setAttribute('aria-label', menuLabels().dialog);
   menu.setAttribute('tabindex', '-1');
   menu.className = 'mobile-menu';
   menu.style.top = `${document.querySelector('nav').offsetHeight}px`;
@@ -439,15 +452,16 @@ function toggleMobileMenu() {
     menu.appendChild(a);
   });
   const cta = document.createElement('a');
-  cta.textContent = 'Contact';
-  cta.href = '/contact/';
+  const navCta = document.querySelector('.nav-center .nav-cta');
+  cta.textContent = navCta?.textContent.trim() || 'Contact';
+  cta.href = navCta?.getAttribute('href') || '/contact/';
   cta.className = 'button button--gold';
   menu.appendChild(cta);
 
   document.body.appendChild(menu);
   document.body.style.overflow = 'hidden';
   hamburger?.setAttribute('aria-expanded', 'true');
-  hamburger?.setAttribute('aria-label', 'Close navigation menu');
+  hamburger?.setAttribute('aria-label', menuLabels().close);
 
   const onKeydown = e => {
     if (e.key === 'Escape') { e.preventDefault(); closeMobileMenu(true); return; }
@@ -480,6 +494,6 @@ function closeMobileMenu(returnFocus) {
   menu.remove();
   document.body.style.overflow = '';
   hamburger?.setAttribute('aria-expanded', 'false');
-  hamburger?.setAttribute('aria-label', 'Open navigation menu');
+  hamburger?.setAttribute('aria-label', menuLabels().open);
   if (returnFocus) hamburger?.focus();
 }

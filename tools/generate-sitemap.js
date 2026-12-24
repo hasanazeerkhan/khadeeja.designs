@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 /**
- * Writes sitemap.xml: the main pages, every design (with all its photos) and every blog post (with its hero image).
+ * Writes sitemap.xml: the main pages, every design (with all its photos), every blog post (with its hero image)
+ * and the Tamil pages. Pages with a translation (lib/site.js LANG_PAIRS) list en / ta / x-default alternates.
  * Usage: node tools/generate-sitemap.js   (run after sync-site.js)
  */
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { root, SITE: siteUrl, productIds, products, heroImageOf } = require('./lib/site');
+const { root, SITE: siteUrl, productIds, products, heroImageOf, LANG_PAIRS, langPair } = require('./lib/site');
 
 const pageRoots = [
   '/',
@@ -19,6 +20,7 @@ const pageRoots = [
   '/design-your-aari-work-blouse/',
   '/policies/',
   '/aari-work-trichy/',
+  ...Object.values(LANG_PAIRS), // Tamil pages
 ];
 
 function xmlEscape(value) {
@@ -54,6 +56,21 @@ function latestDateFor(filePath, ...related) {
 }
 
 /** Image sitemap entries: every image listed for the page (design photos, blog hero). */
+/** hreflang alternates for a page that has a translation. */
+function buildAlternateTags(loc) {
+  const pair = langPair(loc.slice(siteUrl.length));
+  if (!pair) return '';
+  return [['en', pair.en], ['ta', pair.ta], ['x-default', pair.en]]
+    .map(([lang, href]) => `\n    <xhtml:link rel="alternate" hreflang="${lang}" href="${xmlEscape(siteUrl + href)}"/>`).join('');
+}
+
+/** Design photos shown in a page's Trichy gallery block (the full-size WebP of each). */
+function galleryImagesOf(file) {
+  const html = fs.readFileSync(file, 'utf8');
+  const block = (html.match(/<!-- trichy-gallery:start -->[\s\S]*?<!-- trichy-gallery:end -->/) || [''])[0];
+  return [...block.matchAll(/<img src="(\/explore\/designs\/[a-z0-9-]+\/[a-z0-9-]+)_480w\.webp"/g)].map(m => `${m[1]}.webp`);
+}
+
 function buildImageTags(imagePaths = []) {
   return imagePaths.filter(Boolean).map(imagePath => {
     const normalized = imagePath.startsWith('http') ? imagePath : `${siteUrl}${imagePath}`;
@@ -115,9 +132,16 @@ function collectPages() {
       : path.join(root, pagePath.replace(/^\//, '').replace(/\/$/, ''), 'index.html');
 
     if (!fs.existsSync(file)) return null;
+    let images = galleryImagesOf(file);
+    // The Tamil price guide shares the English article's hero image.
+    if (pagePath === '/ta/blog/aari-work-blouse-price-guide/') {
+      const hero = heroImageOf(fs.readFileSync(path.join(root, 'blog/aari-work-blouse-price-guide/index.html'), 'utf8'));
+      if (hero) images = [`/blog/aari-work-blouse-price-guide/${hero}`];
+    }
     return {
       loc: normalizeUrl(pagePath),
       lastmod: latestDateFor(file),
+      images,
     };
   }).filter(Boolean);
 
@@ -137,8 +161,8 @@ function dedupeByLocation(items) {
 const entries = dedupeByLocation(collectPages()).sort((a, b) => a.loc.localeCompare(b.loc));
 const xml = [
   '<?xml version="1.0" encoding="UTF-8"?>',
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
-  ...entries.map(({ loc, lastmod, images }) => `  <url>\n    <loc>${xmlEscape(loc)}</loc>\n    <lastmod>${xmlEscape(lastmod)}</lastmod>${buildImageTags(images)}\n  </url>`),
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+  ...entries.map(({ loc, lastmod, images }) => `  <url>\n    <loc>${xmlEscape(loc)}</loc>\n    <lastmod>${xmlEscape(lastmod)}</lastmod>${buildAlternateTags(loc)}${buildImageTags(images)}\n  </url>`),
   '</urlset>',
 ].join('\n');
 

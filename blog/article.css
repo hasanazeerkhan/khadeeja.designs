@@ -105,3 +105,19 @@
 .comparison-table td:nth-child(2){white-space:normal;color:var(--t2);font-weight:300}
 .comparison-table thead th{white-space:normal}
 @media(max-width:560px){.comparison-table{font-size:12px}.comparison-table th,.comparison-table td{padding:10px 6px}.comparison-table thead th{font-size:9px;letter-spacing:.08em}}
+
+/* Generated price table on phones: each work level becomes a card, with the column heading shown
+   above each value (td[data-label]), instead of a table that scrolls sideways. */
+@media (max-width: 600px) {
+  .price-table--cards { min-width: 0; }
+  .price-table--cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .price-table--cards tbody, .price-table--cards tr, .price-table--cards tbody th, .price-table--cards td { display: block; }
+  .price-table--cards tr { margin-bottom: 10px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm, 6px); }
+  .price-table--cards tbody th, .price-table--cards td { padding: 0; border: 0; }
+  .price-table--cards tbody th { margin-bottom: 8px; font-size: 15px; }
+  .price-table--cards td + td { margin-top: 8px; }
+  .price-table--cards td:nth-child(2) { white-space: normal; font-size: 15px; }
+  .price-table--cards td::before { content: attr(data-label); display: block; color: var(--gold); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+  :root:lang(ta) .price-table--cards td::before { font-size: 12px; letter-spacing: 0; text-transform: none; }
+  .price-table--cards caption { padding-top: 2px; }
+}

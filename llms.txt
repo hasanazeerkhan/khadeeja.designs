@@ -9,24 +9,32 @@
 - Hours: 10 am to 7 pm, Mon to Sat (Sunday by appointment)
 - Enquiries: response within 6 hours during studio hours
 - Ordering: send your saree photo and event date, receive a written quote (embroidery price, courier charge, delivery date), pay a 50% advance, courier your blouse or saree to the studio, pay the balance when the work is finished, then receive it back by tracked courier
-- Timeline: about 14–21 days of embroidery after the blouse and advance arrive; book bridal work 4–6 weeks before the wedding
+- Timeline: about 14–21 days of embroidery for bridal work (5–15 days for lighter designs) after the blouse and advance arrive; tracked return courier usually takes 2–4 days; book bridal work 4–6 weeks before the wedding
 - Policies: advance is refundable only before work starts; free rework of agreed-design issues reported within 7 days of delivery; no change-of-mind returns (https://khadeejadesigns.in/policies/)
-- Prices: 7 listed designs from ₹1,999 to ₹8,499 for hand Aari embroidery on a blouse the customer supplies. Light work from ₹1,999; medium ₹4,499–₹4,999; heavy bridal ₹6,499–₹8,499. The blouse itself is not included. Delivery within Trichy is free; courier to other places is quoted separately
+- Prices: Aari work starts from ₹999 (light/accent work). 7 listed designs from ₹1,999 to ₹8,499 for hand Aari embroidery on a blouse the customer supplies. Light work from ₹999; medium ₹4,499–₹4,999; heavy bridal ₹6,499–₹8,499. The blouse itself is not included. Delivery within Trichy is free; courier to other places is quoted separately
 - Services: bridal and custom Aari embroidery for blouses and sarees, with designs tailored to the garment and occasion
-- Social: https://instagram.com/khadeeja.designs
+- Social: https://www.instagram.com/khadeeja.designs/
+- Google Business Profile (Maps): https://maps.app.goo.gl/LLfyh2Ar4wq9Twyc8 (5.0 from 10 reviews)
+- Languages: English and Tamil
 
 ## Pages
 - [Home](https://khadeejadesigns.in/)
 - [Explore](https://khadeejadesigns.in/explore/)
 - [Bridal Aari blouses](https://khadeejadesigns.in/bridal-aari-blouse/)
 - [Aari work blouse design planner: saree and thread colour combination chart, simple to heavy work with prices](https://khadeejadesigns.in/design-your-aari-work-blouse/)
-- [Aari work boutique in Trichy: address, hours, visits](https://khadeejadesigns.in/aari-work-trichy/)
-- [Price guide](https://khadeejadesigns.in/blog/aari-work-blouse-price-guide/)
+- [Aari work blouse shop in Trichy: address, map, hours, prices, how ordering works, FAQ](https://khadeejadesigns.in/aari-work-trichy/)
+- [Tamil: ஆரி வேலை பிளவுஸ் கடை திருச்சி (Aari work Trichy, in Tamil)](https://khadeejadesigns.in/ta/aari-work-trichy/)
+- [Tamil home page](https://khadeejadesigns.in/ta/)
+- [Tamil price guide: ஆரி வேலை பிளவுஸ் விலை](https://khadeejadesigns.in/ta/blog/aari-work-blouse-price-guide/)
+- [Price guide: Aari work blouse prices from ₹999, light, medium and heavy bridal bands](https://khadeejadesigns.in/blog/aari-work-blouse-price-guide/)
 - [FAQ](https://khadeejadesigns.in/faq/)
 - [Blog](https://khadeejadesigns.in/blog/)
 - [About & contact](https://khadeejadesigns.in/contact/)
 - [Order, advance and refund policy](https://khadeejadesigns.in/policies/)
 - [Privacy policy](https://khadeejadesigns.in/privacy/)
+
+## Feeds
+- [Product feed](https://khadeejadesigns.in/merchant-feed.xml): Google Merchant Center RSS feed of the 7 listed designs with prices in INR.
 
 ## Full content
 - [Full site content](https://khadeejadesigns.in/llms-full.txt): Consolidated full-text export of public site pages, including all published blog articles, individual design pages, FAQs and the privacy policy.

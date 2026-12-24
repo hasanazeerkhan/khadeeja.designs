@@ -448,7 +448,7 @@ if (on('schema')) {
     for (const e of ld.errors) err('schema', 'jsonld-invalid', p.url, `JSON-LD does not parse: ${e}`);
     const types = ld.nodes.flatMap(typeOf);
     if (p.kind === 'home') {
-      const lb = ld.nodes.find((n) => typeOf(n).some((t) => /LocalBusiness|Store|Organization/.test(t)));
+      const lb = ld.nodes.find((n) => typeOf(n).some((t) => /LocalBusiness|Store/.test(t))) || ld.nodes.find((n) => typeOf(n).some((t) => /Organization/.test(t)));
       if (!lb) err('schema', 'localbusiness-missing', p.url, 'home page has no LocalBusiness JSON-LD');
       else {
         for (const f of ['name', 'address', 'telephone', 'url']) if (!lb[f]) err('schema', 'localbusiness-field', p.url, `LocalBusiness missing "${f}"`);
@@ -456,7 +456,7 @@ if (on('schema')) {
         if (WA && lb.telephone && !String(lb.telephone).replace(/\D/g, '').endsWith(WA.slice(-10))) warn('schema', 'phone-mismatch', p.url, 'schema telephone differs from site-config.json number');
       }
     }
-    if (p.kind !== 'home' && !p.noindex && !types.includes('BreadcrumbList')) warn('schema', 'breadcrumb', p.url, 'no BreadcrumbList JSON-LD');
+    if (p.kind !== 'home' && p.url !== '/ta/' && !p.noindex && !types.includes('BreadcrumbList')) warn('schema', 'breadcrumb', p.url, 'no BreadcrumbList JSON-LD');
     if (p.kind === 'post' && !types.some((t) => /Article|BlogPosting/.test(t))) warn('schema', 'article', p.url, 'no Article/BlogPosting JSON-LD');
   }
 }

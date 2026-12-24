@@ -1,0 +1,116 @@
+/* Trichy studio page (/aari-work-trichy/ and /ta/aari-work-trichy/). Shares the bridal landing-page layout. */
+body{display:flex;flex-direction:column;min-height:100vh;}
+main{flex:1;}
+.bridal-hero{overflow-x:clip;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);gap:64px;align-items:center;max-width:1420px;margin:0 auto;padding:40px 52px 56px;background-image:var(--gold-glow);}
+.bridal-hero__media{position:relative;isolation:isolate;margin:0;justify-self:start;width:min(100%,72vh);aspect-ratio:1/1;-webkit-mask-image:linear-gradient(to left,transparent,#000 4%,#000 76%,transparent 99%),linear-gradient(to bottom,transparent,#000 6%,#000 94%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to left,transparent,#000 4%,#000 76%,transparent 99%),linear-gradient(to bottom,transparent,#000 6%,#000 94%,transparent);mask-composite:intersect;}
+.bridal-hero__media::before{content:"";position:absolute;inset:-6% -4%;z-index:-1;background:radial-gradient(ellipse 50% 48% at 50% 52%,rgba(212,160,23,.20),rgba(212,160,23,.06) 55%,transparent 75%);}
+.bridal-hero__media img{display:block;width:100%;height:100%;object-fit:cover;object-position:100% 50%;filter:drop-shadow(0 18px 36px rgba(0,0,0,.55));}
+.bridal-title{font-size:clamp(34px,4.2vw,58px);font-weight:300;line-height:1.08;letter-spacing:-.01em;}
+.bridal-title em{font-style:italic;color:var(--gold-light);}
+.bridal-promise{margin-top:18px;color:var(--gold-pale);font:400 17px/1.6 var(--sans);max-width:560px;}
+.bridal-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:24px 0 0;padding:0;list-style:none;}
+.bridal-facts li{padding:12px;border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--t2);font:12px/1.5 var(--sans);}
+.bridal-facts strong{display:block;color:var(--t1);font:400 20px/1.2 var(--serif);margin-bottom:2px;}
+.bridal-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;}
+.bridal-actions .button{min-height:48px;}
+.bridal-note{margin-top:12px;color:var(--t3);font:12px/1.6 var(--sans);}
+.bridal-section{max-width:1420px;margin:0 auto;padding:52px 52px 56px;border-top:1px solid var(--border);}
+.bridal-section h2{font-size:32px;font-weight:300;line-height:1.15;margin-bottom:12px;}
+.bridal-section > p{max-width:760px;color:var(--t2);font:300 14px/1.85 var(--sans);margin-bottom:24px;}
+.bridal-section > p a,.areas-list a{color:var(--gold-light);}
+.bridal-faq details{border-top:1px solid var(--border);}
+.bridal-faq details:last-child{border-bottom:1px solid var(--border);}
+.bridal-faq summary{font:18px var(--serif);cursor:pointer;padding:18px 0;}
+.bridal-faq p{padding:0 0 18px;color:var(--t2);font:14px/1.8 var(--sans);max-width:760px;}
+.bridal-faq a{color:var(--gold-light);}
+
+/* Visit the studio: address and hours cards beside a lazy map (fixed ratio, so nothing shifts when it loads) */
+.visit-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;align-items:stretch;}
+.visit-grid{display:grid;grid-template-columns:1fr;gap:14px;}
+.visit-card{padding:20px;}
+.visit-card h3{font:400 20px/1.2 var(--serif);color:var(--t1);margin-bottom:8px;}
+.visit-card p{color:var(--t2);font:13px/1.8 var(--sans);}
+.visit-card a{color:var(--gold-light);}
+.studio-map{position:relative;min-width:0;margin:0;min-height:340px;overflow:hidden;border:1px solid var(--border);border-radius:var(--radius-card,8px);background:#141414;}
+.studio-map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
+
+/* Prices (generated price table) */
+.price-table-wrap{margin:18px 0 12px;overflow-x:auto;}
+.price-table{width:100%;min-width:560px;border-collapse:collapse;font:13px/1.6 var(--sans);color:var(--t2);}
+.price-table caption{caption-side:bottom;padding-top:8px;color:var(--t3);font-size:12px;text-align:left;}
+.price-table th,.price-table td{padding:12px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;}
+.price-table thead th{color:var(--gold);font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:400;}
+.price-table tbody th{color:var(--t1);font-weight:500;}
+.price-table td:nth-child(2){color:var(--t1);white-space:nowrap;font-weight:500;}
+.price-table a{color:var(--gold-light);}
+.section-link{margin-top:14px;font:13px/1.6 var(--sans);}
+.section-link a{color:var(--gold-light);}
+
+/* Our work: design photos, each linking to its design page */
+.trichy-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;}
+.trichy-photo{display:flex;flex-direction:column;overflow:hidden;color:inherit;text-decoration:none;}
+.trichy-photo img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:0;}
+.trichy-photo__body{display:block;padding:12px 14px 14px;font:12px/1.5 var(--sans);color:var(--t3);}
+.trichy-photo__body strong{display:block;color:var(--t1);font:400 18px/1.25 var(--serif);}
+
+/* Reviews link under the testimonials */
+.google-reviews-link{max-width:1420px;margin:-24px auto 0;padding:0 52px 40px;font:14px/1.6 var(--sans);}
+.google-reviews-link a{color:var(--gold-light);}
+
+/* How ordering works (5 steps with days) */
+.trichy-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none;}
+.trichy-steps li{display:flex;flex-direction:column;min-width:0;min-height:0;padding:20px 18px;border:1px solid var(--border);border-radius:var(--radius-card,8px);}
+.trichy-steps .ordering-steps__title{display:block;margin-bottom:0;}
+.trichy-steps .ordering-steps__number{display:block;color:var(--gold);font:10px/1.5 var(--sans);letter-spacing:.12em;text-transform:uppercase;white-space:normal;}
+.trichy-steps h3{margin:8px 0 6px;font:400 19px/1.25 var(--serif);color:var(--t1);}
+.trichy-steps p{color:var(--t2);font:13px/1.7 var(--sans);}
+
+/* Areas we serve */
+.areas-list{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none;}
+.areas-list li{padding:8px 14px;border:1px solid var(--border);border-radius:999px;color:var(--t2);font:13px/1.4 var(--sans);}
+
+/* Instagram reel facades: a local photo + play icon; the reel opens on Instagram */
+.reel-facades{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:900px;}
+.reel-facade{position:relative;display:block;aspect-ratio:1/1;overflow:hidden;border:1px solid var(--border);border-radius:var(--radius-card,8px);color:var(--t1);text-decoration:none;}
+.reel-facade img{display:block;width:100%;height:100%;object-fit:cover;border-radius:0;transition:transform .3s;}
+.reel-facade:hover img{transform:scale(1.03);}
+.reel-facade__play{position:absolute;top:50%;left:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(10,10,10,.7);border:1px solid var(--gold);}
+.reel-facade__play::after{content:"";position:absolute;top:50%;left:50%;margin:-9px 0 0 -5px;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent var(--gold-light);}
+.reel-facade__label{position:absolute;left:0;right:0;bottom:0;padding:10px 12px;background:linear-gradient(transparent,rgba(0,0,0,.8));font:12px/1.4 var(--sans);}
+
+@media(max-width:1100px){.trichy-steps{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:900px){
+  .bridal-hero{display:flex;flex-direction:column;gap:0;padding:0 0 40px;}
+  .bridal-hero__media{order:-1;width:100%;margin:0 0 6px;}
+  .bridal-hero__copy{padding:22px 20px 0;}
+  .bridal-facts{grid-template-columns:1fr;}
+  .bridal-actions{flex-direction:column;}
+  .bridal-actions .button{width:100%;}
+  .bridal-note{text-align:center;}
+  .bridal-section{padding:40px 20px 44px;}
+  .visit-layout{grid-template-columns:1fr;}
+  .studio-map{min-height:0;height:300px;}
+  .trichy-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  .trichy-steps{grid-template-columns:1fr;}
+  .google-reviews-link{padding:0 20px 32px;}
+  .reel-facades{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+}
+@media(max-width:899px){body.trichy-page{padding-bottom:84px;padding-bottom:calc(84px + env(safe-area-inset-bottom));}}
+
+@media(max-width:900px){.bridal-hero__media{aspect-ratio:16/10;}}
+
+/* Generated price table on phones: each work level becomes a card, with the column heading shown
+   above each value (td[data-label]), instead of a table that scrolls sideways. */
+@media (max-width: 600px) {
+  .price-table--cards { min-width: 0; }
+  .price-table--cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .price-table--cards tbody, .price-table--cards tr, .price-table--cards tbody th, .price-table--cards td { display: block; }
+  .price-table--cards tr { margin-bottom: 10px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm, 6px); }
+  .price-table--cards tbody th, .price-table--cards td { padding: 0; border: 0; }
+  .price-table--cards tbody th { margin-bottom: 8px; font-size: 15px; }
+  .price-table--cards td + td { margin-top: 8px; }
+  .price-table--cards td:nth-child(2) { white-space: normal; font-size: 15px; }
+  .price-table--cards td::before { content: attr(data-label); display: block; color: var(--gold); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+  :root:lang(ta) .price-table--cards td::before { font-size: 12px; letter-spacing: 0; text-transform: none; }
+  .price-table--cards caption { padding-top: 2px; }
+}

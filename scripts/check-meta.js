@@ -169,7 +169,9 @@ for (const [pagePath, configured] of Object.entries(metadata)) {
   const schemas = parseSchemas(head, relativePath);
   if (!schemas.length) failures.push(`${relativePath}: JSON-LD is missing`);
   const breadcrumb = findSchema(schemas, 'BreadcrumbList');
-  if (relativePath === 'index.html') {
+  // ta/ is the Tamil homepage; other Tamil pages sit under it (Tamil home → page).
+  const isHome = relativePath === 'index.html' || relativePath === 'ta/index.html';
+  if (isHome) {
     if (breadcrumb) failures.push(`${relativePath}: the homepage should not have BreadcrumbList schema`);
   } else if (!breadcrumb) failures.push(`${relativePath}: BreadcrumbList schema is missing`);
   else {
@@ -180,8 +182,8 @@ for (const [pagePath, configured] of Object.entries(metadata)) {
     if (items.some((item, index) => item.position !== index + 1)) {
       failures.push(`${relativePath}: BreadcrumbList positions are not sequential`);
     }
-    const expectedItems = relativePath === 'index.html'
-      ? ['https://khadeejadesigns.in/']
+    const expectedItems = relativePath.startsWith('ta/')
+      ? ['https://khadeejadesigns.in/ta/', expectedCanonical]
       : relativePath.startsWith('blog/') && relativePath !== 'blog/index.html'
         ? ['https://khadeejadesigns.in/', 'https://khadeejadesigns.in/blog/', expectedCanonical]
         : relativePath.startsWith('explore/designs/')

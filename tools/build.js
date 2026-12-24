@@ -23,6 +23,7 @@ run('scripts/sync-meta.js');           // titles, descriptions, canonicals from 
 run('tools/sync-reply-window.js');
 run('tools/sync-site.js');
 run('tools/generate-sitemap.js');
+run('tools/generate-merchant-feed.js'); // Google Merchant Center feed from product.json
 run('tools/generate-llms-full.js');
 
 // 2. Gate: any error here exits non-zero and Netlify keeps the previous deploy live

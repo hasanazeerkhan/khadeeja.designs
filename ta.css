@@ -1,0 +1,84 @@
+/* Tamil pages (/ta/…): Noto Serif Tamil for headings, Noto Sans Tamil for body text.
+   Cormorant Garamond and DM Sans have no Tamil glyphs, so each Tamil font follows the Latin one:
+   English words stay in the site fonts and Tamil script falls through to Noto. Self-hosted,
+   Tamil subset only (unicode-range), variable weight; licences in fonts/OFL-noto-*-tamil.txt. */
+@font-face {
+  font-family: 'Noto Serif Tamil';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/noto-serif-tamil.woff2') format('woff2');
+  unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC;
+}
+/* The site sets body copy in DM Sans Light (300). Tamil strokes at 300 are too thin on the dark
+   background, so this face starts at 400: a 300 request is clamped to 400 for Tamil letters only,
+   while the English words in the same line stay in DM Sans Light. */
+@font-face {
+  font-family: 'Noto Sans Tamil';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/noto-sans-tamil.woff2') format('woff2');
+  unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC;
+}
+:root:lang(ta) {
+  --serif: 'Cormorant Garamond', 'Noto Serif Tamil', 'Cormorant Garamond Fallback', Georgia, serif;
+  --sans: 'DM Sans', 'Noto Sans Tamil', 'DM Sans Fallback', -apple-system, sans-serif;
+}
+/* Tamil has no italic: never slant it artificially (English words inside <em> keep Cormorant's
+   real italic). Lining figures so prices and day counts sit level with the Tamil, instead of
+   Cormorant's old-style digits. Repeated on every element because the `font` shorthand resets
+   font-variant-numeric. */
+:root:lang(ta) body, :root:lang(ta) body * { font-synthesis-style: none; font-variant-numeric: lining-nums; }
+
+/* Line height: Tamil vowel signs sit above and below the letters and need more room than Latin. */
+:root:lang(ta) body { line-height: 1.7; }
+:root:lang(ta) h1 { line-height: 1.4; letter-spacing: 0; }
+:root:lang(ta) h2, :root:lang(ta) h3 { line-height: 1.45; letter-spacing: 0; }
+:root:lang(ta) summary { line-height: 1.55; letter-spacing: 0; }
+
+/* Display sizes: Tamil words are long, so headings run smaller than the English Cormorant sizes. */
+:root:lang(ta) .bridal-title, :root:lang(ta) .hero-heading, :root:lang(ta) .article-title { font-size: clamp(28px, 3vw, 42px); }
+:root:lang(ta) .bridal-section h2 { font-size: clamp(23px, 2.2vw, 28px); }
+:root:lang(ta) .trichy-steps h3, :root:lang(ta) .visit-card h3 { font-size: 18px; }
+
+/* Small text: Tamil below ~12px loses its vowel signs, so labels are a size or two larger, and
+   tracking and capitals (which mean nothing in Tamil) are switched off. */
+:root:lang(ta) .nav-center { gap: 18px; }
+:root:lang(ta) .nav-link { font-size: 13px; }
+:root:lang(ta) .button, :root:lang(ta) .nav-cta { letter-spacing: 0; }
+:root:lang(ta) .kicker-text,
+:root:lang(ta) .price-table thead th,
+:root:lang(ta) .ordering-steps__number,
+:root:lang(ta) .article-category,
+:root:lang(ta) .article-cta-label,
+:root:lang(ta) .article-more-label { letter-spacing: .01em; text-transform: none; }
+:root:lang(ta) .kicker-text { font-size: 12.5px; }
+:root:lang(ta) .price-table thead th { font-size: 12px; }
+:root:lang(ta) .price-table caption { font-size: 12.5px; line-height: 1.7; }
+:root:lang(ta) .ordering-steps__number { font-size: 12px; line-height: 1.6; }
+:root:lang(ta) .bridal-facts li { font-size: 13px; line-height: 1.6; }
+:root:lang(ta) .bridal-note { font-size: 13px; }
+:root:lang(ta) .trichy-photo__body { font-size: 12.5px; }
+:root:lang(ta) .bridal-section > p { font-size: 15px; line-height: 1.9; }
+:root:lang(ta) .visit-card p { font-size: 14px; line-height: 1.85; }
+:root:lang(ta) .footer-tagline { font-size: 13px; }
+:root:lang(ta) .footer-contact { font-size: 12.5px; }
+:root:lang(ta) .breadcrumbs { font-size: 12.5px; }
+:root:lang(ta) .article-meta { font-size: 12px; }
+:root:lang(ta) .article-cta-label { font-size: 12px; }
+:root:lang(ta) .article-cta p { font-size: 13px; }
+
+/* Tamil button labels run longer than the English ones: let them wrap on small screens
+   instead of widening the hero column past the viewport. */
+@media (max-width: 900px) {
+  :root:lang(ta) .bridal-hero__copy { min-width: 0; max-width: 100%; }
+  :root:lang(ta) .button { white-space: normal; text-align: center; line-height: 1.45; }
+}
+
+/* Section headings shared with the English pages (reviews, ordering) at the Tamil heading size;
+   a very long Tamil word may break rather than push the page wider than a small phone. */
+:root:lang(ta) .testimonials__heading h2, :root:lang(ta) .ordering-steps__heading h2 { font-size: clamp(23px, 2.2vw, 28px); }
+:root:lang(ta) h1, :root:lang(ta) h2, :root:lang(ta) h3 { overflow-wrap: break-word; }
+/* The shared FAQ style sets its questions with an !important `font` shorthand (18px/1.3). */
+:root:lang(ta) .shared-question-section details summary { line-height: 1.55 !important; font-variant-numeric: lining-nums !important; }

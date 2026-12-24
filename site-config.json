@@ -2,6 +2,8 @@
   "whatsappNumber": "918667454391",
   "replyWindow": "6 hours during studio hours",
   "studioHours": "10 am to 7 pm, Mon to Sat (Sunday by appointment)",
+  "studioHoursTa": "திங்கள் முதல் சனி, காலை 10 முதல் மாலை 7 வரை (ஞாயிறு முன்பதிவில் மட்டும்)",
+  "startingPrice": 999,
   "business": {
     "id": "https://khadeejadesigns.in/#business",
     "name": "Khadeeja Designs",
@@ -44,7 +46,18 @@
       "Khadeeja Designs Trichy",
       "Khadeeja Designs Tiruchirappalli"
     ],
-    "cityDisplay": "Tiruchirappalli (Trichy)"
+    "cityDisplay": "Tiruchirappalli (Trichy)",
+    "googleRating": 5,
+    "googleReviewCount": 10,
+    "directions": "Jaffersha Street, near Big Bazaar Street",
+    "areasServed": [
+      "Trichy (Tiruchirappalli)",
+      "Srirangam",
+      "Thillai Nagar",
+      "KK Nagar",
+      "Woraiyur",
+      "Cantonment"
+    ]
   },
   "author": {
     "name": "Khadeeja",
@@ -85,47 +98,133 @@
     {
       "name": "Ayisha",
       "quote": "Absolutely loved the Aari work on my blouse! ❤️ The work was so beautiful and perfectly done. Everyone loved it and kept asking me about the designer. Already looking forward to choosing your designs for my next function! ✨ Highly recommend!",
-      "rating": 5
+      "rating": 5,
+      "source": "Google",
+      "date": "TODO(owner)"
     },
     {
       "name": "Reehana",
       "quote": "We entrusted this boutique with my daughter's wedding reception blouse as well as my own silk saree blouse, and both turned out spectacular. When wedding dates are tight, delays are a major fear. But Khadeeja and her team promised delivery in three weeks and handed over both pieces two days ahead of schedule. The quality of the raw silk fabric, the neat inner lining, the sturdy latkans, and the intricate peacock motif Aari handwork drew compliments from all our guests.It is rare to find an embroidery studio in Trichy that combines authentic traditional craftsmanship with such prompt, stress-free customer service. A genuine 10/10 recommendation for any family preparing for a wedding.",
-      "rating": 5
+      "rating": 5,
+      "source": "Google",
+      "date": "TODO(owner)"
     },
     {
       "name": "Noor",
       "quote": "I ordered a custom bridal Aari work blouse from Khadeeja Designs for my friends wedding reception, and the craftsmanship exceeded all my expectations! I paired it with a pure Kanchipuram silk saree and wanted intricate zardosi detailing with delicate beadwork on the sleeves and neckline. Khadeeja was incredibly patient throughout the consultation, we discussed design references, thread shades, and motif placement over WhatsApp, and the team brought the concept to life flawlessly. The finishing on the reverse side is neat with zero loose threads or irritation, and the fit was spot on. Everything was completed within 18 days and delivered right on schedule with secure packaging. If you are looking for authentic, handcrafted bridal embroidery in Trichy or ordering online across India, Khadeeja Designs is definitely the best boutique to trust for your big day✨🛍️.",
-      "rating": 5
+      "rating": 5,
+      "source": "Google",
+      "date": "TODO(owner)"
     },
     {
       "name": "Basha",
       "quote": "Most bridal embroidery studios try to push heavy, crowded beadwork that overpowers the saree. I wanted the complete opposite: something lightweight, minimal, and royal. Khadeeja listened patiently to what I wanted and suggested a fine antique zari outline with delicate French knots and matte pearl highlights for my Muhurtham silk saree. The back neck finish is crisp, the sleeves look graceful without feeling heavy, and the handwork looks refined rather than loud. The inside lining is soft, the armhole stitching doesn’t pinch, and the overall blouse weight is comfortable enough to wear all day without irritation. If you appreciate clean lines, subtle elegance, and authentic handcrafted Aari work in Trichy, you will love her work.",
-      "rating": 5
+      "rating": 5,
+      "source": "Google",
+      "date": "TODO(owner)"
     },
     {
       "name": "Lalitha Sri",
       "quote": "Had a wonderful experience with the aari work blouse designs! ❤️ The work was so beautiful, neat, and detailed. Everything was done perfectly, just the way I expected. Truly loved the final outcome, and I received so many compliments. Thank you for making my blouse look so special! Definitely looking forward to choosing your aari work again for my next function. ✨❤️🧿🫠",
-      "rating": 5
+      "rating": 5,
+      "source": "Google",
+      "date": "TODO(owner)"
     },
     {
       "name": "Ashickaa",
       "quote": "Between managing my work schedule and wedding prep, I barely had time for multiple boutique visits. Getting my bridal blouse done here was the easiest and smoothest part of my entire wedding shopping. I shared my saree photo and basic ideas on WhatsApp, and Khadeeja took care of the rest. The Aari work on the sleeves and neck border came out clean, neat, and elegant exactly like the reference picture. The blouse fitting was 100% perfect on the first try, with no alterations needed. Fair price for genuine hand embroidery and prompt delivery right on the promised date. If you need quality bridal blouse stitching and embroidery work in Trichy without any stress, this is definitely the best boutique to choose.",
-      "rating": 5
+      "rating": 5,
+      "source": "Google",
+      "date": "TODO(owner)"
     },
     {
       "name": "Mukthiyar",
       "quote": "As the maid of honor for my sister's big day, I wanted a modern blouse that looked youthful and regal without clashing with her bridal palette. Khadeeja completely understood the vision right away. Instead of the usual heavy patterns, she suggested a contemporary sweetheart neckline with delicate pearl detailing, cutbead edges, and subtle tonal threadwork along the sheer back. The craftsmanship looks straight out of a couture runway, and the finishing is so neat that there wasn't a single scratchy bead or rough edge all evening. It photographed gorgeously under reception stage lighting, and I lost count of how many guests asked where I got the embroidery done. If you want authentic handcrafted work with a fresh, modern aesthetic and zero fit issues, this studio in Trichy is hands down the best place to go.",
-      "rating": 5
+      "rating": 5,
+      "source": "Google",
+      "date": "TODO(owner)"
     },
     {
       "name": "Rakshana",
       "quote": "Absolutely happy with her work.. worthy!!",
-      "rating": 5
+      "rating": 5,
+      "source": "Google",
+      "date": "TODO(owner)"
     },
     {
       "name": "Affaan Junaira",
       "quote": "Masha Allah 👌 nice ...",
-      "rating": 5
+      "rating": 5,
+      "source": "Google",
+      "date": "TODO(owner)"
+    }
+  ],
+  "trichyOrderingSteps": [
+    {
+      "title": "Share your design",
+      "days": "Same day",
+      "description": "Visit the studio by appointment, or send your saree photo, event date and any reference (a Pinterest photo is fine) on WhatsApp. We reply within 6 hours during studio hours."
+    },
+    {
+      "title": "Get your quote",
+      "days": "1–2 days",
+      "description": "We confirm the design, the embroidery price and a delivery date for your event, in writing."
+    },
+    {
+      "title": "Pay the 50% advance",
+      "days": "When you confirm",
+      "description": "Pay the advance and hand your blouse to us at the studio, or courier it to us from anywhere in India."
+    },
+    {
+      "title": "Hand Aari work",
+      "days": "5–21 days",
+      "description": "Lighter designs take about 5–15 days of handwork; bridal blouses take about 14–21 days. For a wedding, book 4–6 weeks ahead."
+    },
+    {
+      "title": "Pay the balance and collect",
+      "days": "Pickup or 2–4 days by courier",
+      "description": "Pay the balance, then collect it from the studio or we send it back by tracked courier, which usually takes 2–4 days. Delivery within Trichy is free."
+    }
+  ],
+  "instagramReels": [
+    {
+      "url": "https://www.instagram.com/reel/DhQHNh1sJgY/",
+      "design": "bridal-royal-zardosi"
+    },
+    {
+      "url": "https://www.instagram.com/reel/Dg-F3O7I607/",
+      "design": "emerald-jhumka-elegance"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DgzykHQit6L/",
+      "design": "sunset-garden"
+    }
+  ],
+  "trichyOrderingStepsTa": [
+    {
+      "title": "உங்க டிசைனைச் சொல்லுங்க",
+      "days": "அதே நாள்",
+      "description": "முன்பதிவு செய்து ஸ்டுடியோவுக்கு நேரில் வரலாம், இல்லைனா உங்க சேலை போட்டோ, விசேஷ தேதி, பிடிச்ச டிசைன் (Pinterest போட்டோவும் ஓகே) WhatsApp-ல அனுப்புங்க. ஸ்டுடியோ நேரத்தில் 6 மணி நேரத்துக்குள் பதில் சொல்வோம்."
+    },
+    {
+      "title": "விலை (quote) தெரிஞ்சுக்கோங்க",
+      "days": "1–2 நாள்",
+      "description": "டிசைன், ஆரி வேலை விலை, டெலிவரி தேதி எல்லாத்தையும் எழுத்துல உறுதி செய்வோம்."
+    },
+    {
+      "title": "50% அட்வான்ஸ் கொடுங்க",
+      "days": "உறுதி செய்ததும்",
+      "description": "அட்வான்ஸ் கட்டிட்டு, பிளவுஸை ஸ்டுடியோவில நேரில் கொடுங்க, இல்லைனா இந்தியாவுல எங்க இருந்தாலும் கூரியர்ல அனுப்புங்க."
+    },
+    {
+      "title": "கையால ஆரி வேலை",
+      "days": "5–21 நாள்",
+      "description": "சிம்பிள் டிசைனுக்கு சுமார் 5–15 நாள் கைவேலை; மணப்பெண் பிளவுஸுக்கு சுமார் 14–21 நாள். கல்யாணத்துக்கு 4–6 வாரம் முன்னாடியே புக் பண்ணுங்க."
+    },
+    {
+      "title": "மீதி பணம் கொடுத்து வாங்கிக்கோங்க",
+      "days": "நேரில் அல்லது கூரியர்ல 2–4 நாள்",
+      "description": "மீதித் தொகையை கட்டிட்டு ஸ்டுடியோவில வாங்கிக்கலாம், இல்லைனா டிராக்கிங் கூரியர்ல அனுப்புவோம் (பொதுவா 2–4 நாள்). திருச்சிக்குள் டெலிவரி இலவசம்."
     }
   ]
 }

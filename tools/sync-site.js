@@ -27,18 +27,58 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {
   root, SITE, relPath, config, productIds, products, esc, rupees, jsonLd, plain, walk, setBlock, heroImageOf,
-  WA_NUMBER, whatsappUrl, displayPhone, WA_ICON,
+  WA_NUMBER, whatsappUrl, displayPhone, WA_ICON, urlPathOf, langOf, langPair,
 } = require('./lib/site');
 
 const biz = config.business;
 const designName = p => p.title.replace(/\s+Blouse$/i, '');
+const ORG_ID = `${SITE}/#organization`;
+/** The entry price for light/accent work (site-config.json startingPrice); designs keep their own prices. */
+const STARTING_PRICE = Number(config.startingPrice) || Math.min(...productIds.map(id => Number(products[id].price)));
 
 /* ------------------------------------------------------------------ shared blocks */
 
-/** "₹1,999–₹8,499": the catalogue's lowest and highest listed prices, so schema never drifts from product.json. */
+/** "₹999–₹8,499": the starting price (or the cheapest design) to the dearest design, so schema never drifts from the data. */
 function catalogPriceRange() {
   const prices = productIds.map(id => Number(products[id].price)).filter(Number.isFinite);
-  return `${rupees(Math.min(...prices))}–${rupees(Math.max(...prices))}`;
+  return `${rupees(Math.min(STARTING_PRICE, ...prices))}–${rupees(Math.max(...prices))}`;
+}
+
+/** The brand: one Organization every page refers to; the studio (LocalBusiness) is its local branch. */
+function organizationSchema() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': ORG_ID,
+    name: biz.name,
+    alternateName: biz.alternateName,
+    url: biz.url,
+    logo: { '@type': 'ImageObject', url: biz.logo },
+    email: biz.email,
+    telephone: biz.telephone,
+    address: postalAddress(),
+    contactPoint: [{
+      '@type': 'ContactPoint',
+      contactType: 'customer service',
+      telephone: biz.telephone,
+      email: biz.email,
+      areaServed: 'IN',
+      availableLanguage: ['English', 'Tamil'],
+    }],
+    sameAs: [...biz.sameAs, biz.hasMap].filter(Boolean),
+    subOrganization: { '@id': biz.id },
+  };
+}
+
+function postalAddress() {
+  return {
+    '@type': 'PostalAddress',
+    streetAddress: biz.streetAddress,
+    addressLocality: biz.addressLocality,
+    addressRegion: biz.addressRegion,
+    postalCode: biz.postalCode,
+    addressCountry: biz.addressCountry,
+  };
 }
 
 /** One WebSite entity on every page, published by the single business entity. */
@@ -50,8 +90,8 @@ function websiteSchema() {
     url: `${SITE}/`,
     name: biz.name,
     alternateName: biz.alternateName,
-    inLanguage: 'en-IN',
-    publisher: { '@id': biz.id },
+    inLanguage: ['en-IN', 'ta-IN'],
+    publisher: { '@id': ORG_ID },
   };
 }
 
@@ -69,14 +109,8 @@ function businessSchema() {
     image: biz.image,
     logo: biz.logo,
     priceRange: catalogPriceRange(),
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: biz.streetAddress,
-      addressLocality: biz.addressLocality,
-      addressRegion: biz.addressRegion,
-      postalCode: biz.postalCode,
-      addressCountry: biz.addressCountry,
-    },
+    currenciesAccepted: 'INR',
+    address: postalAddress(),
     geo: { '@type': 'GeoCoordinates', latitude: biz.latitude, longitude: biz.longitude },
     openingHoursSpecification: [{
       '@type': 'OpeningHoursSpecification',
@@ -93,7 +127,9 @@ function businessSchema() {
     ],
     knowsAbout: ['Aari embroidery', 'Bridal blouse embroidery', 'Zardosi embroidery', 'Kanchipuram silk saree blouses'],
     hasMap: biz.hasMap,
-    sameAs: biz.sameAs,
+    sameAs: [...biz.sameAs, biz.hasMap].filter(Boolean),
+    parentOrganization: { '@id': ORG_ID },
+    contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', telephone: biz.telephone, availableLanguage: ['English', 'Tamil'] },
   };
 }
 
@@ -122,26 +158,45 @@ function headBlock(ogImage) {
     parts.push(`<script>${loader}</script>\n`);
   }
   if (ogImage) parts.push('<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg">\n');
-  parts.push(jsonLd(businessSchema(), 'data-business'), '\n', jsonLd(websiteSchema(), 'data-website'), '\n');
+  parts.push(jsonLd(organizationSchema(), 'data-organization'), '\n', jsonLd(businessSchema(), 'data-business'), '\n', jsonLd(websiteSchema(), 'data-website'), '\n');
   return parts.join('');
 }
 
+// ta: the Tamil label, and taHref where a Tamil version of the page exists (lib/site.js LANG_PAIRS).
 const NAV_PAGES = [
-  { id: 'home', label: 'Home', href: '/' },
-  { id: 'explore', label: 'Explore Designs', href: '/explore/' },
-  { id: 'design', label: 'Design Yours', href: '/design-your-aari-work-blouse/' },
-  { id: 'bridal', label: 'Bridal', href: '/bridal-aari-blouse/' },
-  { id: 'trichy', label: 'Trichy Studio', href: '/aari-work-trichy/' },
-  { id: 'blog', label: 'Blog', href: '/blog/' },
-  { id: 'faq', label: 'FAQ', href: '/faq/' },
+  { id: 'home', label: 'Home', href: '/', ta: 'முகப்பு', taHref: '/ta/' },
+  { id: 'explore', label: 'Explore Designs', href: '/explore/', ta: 'டிசைன்கள்' },
+  { id: 'design', label: 'Design Yours', href: '/design-your-aari-work-blouse/', ta: 'உங்கள் டிசைன்' },
+  { id: 'bridal', label: 'Bridal', href: '/bridal-aari-blouse/', ta: 'மணப்பெண் பிளவுஸ்' },
+  { id: 'trichy', label: 'Trichy Studio', href: '/aari-work-trichy/', ta: 'திருச்சி ஸ்டுடியோ', taHref: '/ta/aari-work-trichy/' },
+  { id: 'blog', label: 'Blog', href: '/blog/', ta: 'வலைப்பதிவு' },
+  { id: 'faq', label: 'FAQ', href: '/faq/', ta: 'கேள்விகள்' },
 ];
 
-function navBlock(active) {
+/** "EN | தமிழ்": links to the same page in the other language (the Tamil home when a page has no translation). */
+function langSwitch(urlPath, extraClass = '') {
+  const lang = langOf(urlPath);
+  const pair = langPair(urlPath);
+  const en = pair ? pair.en : (lang === 'en' ? urlPath : '/');
+  const ta = pair ? pair.ta : '/ta/';
+  const link = (code, href, label) => `<a href="${href}" hreflang="${code}" lang="${code}"${code === lang ? ' aria-current="true"' : ''}>${label}</a>`;
+  return `<span class="lang-switch${extraClass}" role="group" aria-label="${lang === 'ta' ? 'மொழி / Language' : 'Language / மொழி'}">${link('en', en, 'EN')} <span aria-hidden="true">|</span> ${link('ta', ta, 'தமிழ்')}</span>`;
+}
+
+/** hreflang alternates for a page that has a translation: en, ta and x-default (the English page). */
+function hreflangBlock(pair) {
+  return `<link rel="alternate" hreflang="en" href="${SITE}${pair.en}"><link rel="alternate" hreflang="ta" href="${SITE}${pair.ta}"><link rel="alternate" hreflang="x-default" href="${SITE}${pair.en}">`;
+}
+
+function navBlock(active, urlPath = '/') {
+  const ta = langOf(urlPath) === 'ta';
   const links = NAV_PAGES.map(p => {
     const on = p.id === active;
-    return `<a class="nav-link${on ? ' active' : ''}" href="${p.href}"${on ? ' aria-current="page"' : ''}>${p.label}</a>`;
-  }).join('');
-  return `<nav class="site-header" aria-label="Primary navigation"><a class="brand" href="/" aria-label="Khadeeja Designs home">Khadeeja Designs</a><div class="nav-center">${links}<a class="nav-cta button button--gold" data-button="gold" href="/contact/">Contact</a></div><button class="hamburger" type="button" aria-label="Open navigation menu" aria-expanded="false"><span></span><span></span><span></span></button></nav>`;
+    const href = ta ? p.taHref || p.href : p.href;
+    return `<a class="nav-link${on ? ' active' : ''}" href="${href}"${on ? ' aria-current="page"' : ''}${ta && !p.taHref ? ' hreflang="en"' : ''}>${ta ? p.ta : p.label}</a>`;
+  }).join(' ');
+  const home = ta ? '/ta/' : '/';
+  return `<nav class="site-header" aria-label="${ta ? 'முதன்மை வழிசெலுத்தல்' : 'Primary navigation'}"><a class="brand" href="${home}" aria-label="Khadeeja Designs home">Khadeeja Designs</a> <div class="nav-center">${links} ${langSwitch(urlPath)} <a class="nav-cta button button--gold" data-button="gold" href="/contact/">${ta ? 'தொடர்பு' : 'Contact'}</a></div> ${langSwitch(urlPath, ' lang-switch--mobile')} <button class="hamburger" type="button" aria-label="${ta ? 'மெனு திறக்க' : 'Open navigation menu'}" aria-expanded="false"><span></span><span></span><span></span></button></nav>`;
 }
 
 const ICONS = {
@@ -172,16 +227,31 @@ function threadVineSvg() {
     + '</svg>';
 }
 
-function footerBlock() {
-  const nav = [['/explore/', 'Explore Designs'], ['/design-your-aari-work-blouse/', 'Aari Blouse Design Planner'], ['/bridal-aari-blouse/', 'Bridal Aari Blouses'], ['/aari-work-trichy/', 'Visit our Trichy studio'], ['/blog/', 'Blog'], ['/contact/#about', 'About'], ['/faq/', 'FAQ'], ['/contact/', 'Contact']]
-    .map(([href, label]) => `<a href="${href}">${label}</a>`).join('<span class="footer-separator" aria-hidden="true">·</span>');
-  return `<footer><div class="vine vine--footer" aria-hidden="true">${threadVineSvg()}</div><div class="footer-main"><div class="footer-signature"><a class="footer-brand" href="/">Khadeeja Designs</a><p class="footer-tagline">Boutique Aari embroidery, handcrafted in Trichy</p><address class="footer-contact"><a class="footer-address" href="/aari-work-trichy/"><span>${esc(biz.streetAddress)},</span> <span>${esc(biz.cityDisplay)} ${esc(biz.postalCode)}, Tamil Nadu</span></a><span class="footer-contact-line"><a href="tel:${esc(biz.telephone)}" data-contact-method="call">${displayPhone}</a><span class="footer-separator" aria-hidden="true">·</span><span data-studio-hours-static>${esc(config.studioHours)}</span></span></address></div><nav class="footer-nav" aria-label="Footer navigation">${nav}</nav><nav class="footer-social" aria-label="Social and community links"><a href="https://instagram.com/khadeeja.designs" target="_blank" rel="noopener noreferrer" aria-label="Instagram profile of Khadeeja Designs">${ICONS.instagram}<span>Instagram</span></a><a href="https://www.reddit.com/r/AariEmbroidery/" target="_blank" rel="noopener noreferrer" aria-label="Visit the r/AariEmbroidery community">${ICONS.reddit}<span>r/AariEmbroidery</span></a><a href="https://medium.com/@khadeejadesigns" target="_blank" rel="me noopener noreferrer" aria-label="Medium articles by Khadeeja Designs">${ICONS.medium}<span>Medium</span></a></nav></div><div class="footer-bottom"><span class="footer-copy">&copy; Khadeeja Designs. All rights reserved.</span><span class="footer-bottom-separator" aria-hidden="true">·</span><div class="footer-legal"><a href="/policies/">Order &amp; refund policy</a><span class="footer-bottom-separator" aria-hidden="true">·</span><a href="/privacy/">Privacy Policy</a></div></div></footer>`;
+const FOOTER_LINKS = [
+  ['/explore/', 'Explore Designs', 'டிசைன்கள்'],
+  ['/design-your-aari-work-blouse/', 'Aari Blouse Design Planner', 'ஆரி பிளவுஸ் டிசைன் பிளானர்'],
+  ['/bridal-aari-blouse/', 'Bridal Aari Blouses', 'மணப்பெண் ஆரி பிளவுஸ்'],
+  ['/aari-work-trichy/', 'Visit our Trichy studio', 'திருச்சி ஸ்டுடியோ', '/ta/aari-work-trichy/'],
+  ['/blog/aari-work-blouse-price-guide/', 'Aari work price guide', 'ஆரி வேலை விலை', '/ta/blog/aari-work-blouse-price-guide/'],
+  ['/blog/', 'Blog', 'வலைப்பதிவு'],
+  ['/contact/#about', 'About', 'எங்களைப் பற்றி'],
+  ['/faq/', 'FAQ', 'கேள்விகள்'],
+  ['/contact/', 'Contact', 'தொடர்பு'],
+];
+
+function footerBlock(lang = 'en') {
+  const ta = lang === 'ta';
+  const nav = FOOTER_LINKS
+    .map(([href, label, taLabel, taHref]) => `<a href="${ta ? taHref || href : href}">${ta ? taLabel : label}</a>`).join(' <span class="footer-separator" aria-hidden="true">·</span> ');
+  const trichy = ta ? '/ta/aari-work-trichy/' : '/aari-work-trichy/';
+  return `<footer><div class="vine vine--footer" aria-hidden="true">${threadVineSvg()}</div><div class="footer-main"><div class="footer-signature"><a class="footer-brand" href="${ta ? '/ta/' : '/'}">Khadeeja Designs</a><p class="footer-tagline">${ta ? 'திருச்சியில் கையால் செய்யும் ஆரி எம்ப்ராய்டரி (Aari embroidery)' : 'Boutique Aari embroidery, handcrafted in Trichy'}</p><address class="footer-contact"><a class="footer-address" href="${trichy}"><span>${esc(biz.streetAddress)},</span> <span>${esc(biz.cityDisplay)} ${esc(biz.postalCode)}, Tamil Nadu</span></a> <span class="footer-contact-line"><a href="tel:${esc(biz.telephone)}" data-contact-method="call">${displayPhone}</a> <span class="footer-separator" aria-hidden="true">·</span> <span data-studio-hours-static>${esc(ta ? config.studioHoursTa : config.studioHours)}</span></span></address></div> <nav class="footer-nav" aria-label="Footer navigation">${nav}</nav> <nav class="footer-social" aria-label="Social and community links"><a href="https://instagram.com/khadeeja.designs" target="_blank" rel="noopener noreferrer" aria-label="Instagram profile of Khadeeja Designs">${ICONS.instagram}<span>Instagram</span></a> <a href="https://www.reddit.com/r/AariEmbroidery/" target="_blank" rel="noopener noreferrer" aria-label="Visit the r/AariEmbroidery community">${ICONS.reddit}<span>r/AariEmbroidery</span></a> <a href="https://medium.com/@khadeejadesigns" target="_blank" rel="me noopener noreferrer" aria-label="Medium articles by Khadeeja Designs">${ICONS.medium}<span>Medium</span></a></nav></div><div class="footer-bottom"><span class="footer-copy">&copy; Khadeeja Designs. All rights reserved.</span> <span class="footer-bottom-separator" aria-hidden="true">·</span><div class="footer-legal"><a href="/policies/">Order &amp; refund policy</a> <span class="footer-bottom-separator" aria-hidden="true">·</span> <a href="/privacy/">Privacy Policy</a></div></div></footer>`;
 }
 
-function testimonialsBlock(list = config.testimonials) {
+function testimonialsBlock(list = config.testimonials, lang = 'en') {
   if (!Array.isArray(list) || !list.length) return '';
-  const slides = list.map((t, i) => `<div class="testimonials__slide" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${list.length}" data-rating="${Math.max(1, Math.min(5, Number(t.rating) || 5))}"><figure><blockquote>${esc(t.quote)}</blockquote><figcaption>${t.photo ? `<img src="${esc(t.photo)}" alt="" width="48" height="48" loading="lazy">` : ''}<span>${esc(t.name)}${t.city ? ` · ${esc(t.city)}` : ''}</span></figcaption></figure></div>`).join('');
-  return `<section class="testimonials" aria-labelledby="testimonials-title"><div class="testimonials__heading"><div class="kicker"><div class="kicker-line"></div><span class="kicker-text">Client reviews</span></div><h2 id="testimonials-title">What our clients say</h2></div><div class="testimonials__carousel" role="group" aria-roledescription="carousel" aria-label="Client testimonials"><div class="testimonials__toolbar"><button class="testimonials__button" type="button" aria-label="Previous review">‹</button><span class="testimonials__stars" role="img" aria-label="5 out of 5 stars">★★★★★</span><button class="testimonials__button" type="button" aria-label="Next review">›</button></div><div class="testimonials__viewport"><div class="testimonials__track" aria-live="polite">${slides}</div></div></div></section>`;
+  const ta = lang === 'ta';
+  const slides = list.map((t, i) => `<div class="testimonials__slide" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${list.length}" data-rating="${Math.max(1, Math.min(5, Number(t.rating) || 5))}"><figure><blockquote${ta ? ' lang="en"' : ''}>${esc(t.quote)}</blockquote><figcaption>${t.photo ? `<img src="${esc(t.photo)}" alt="" width="48" height="48" loading="lazy">` : ''}<span>${esc(t.name)}${t.city ? ` · ${esc(t.city)}` : ''}</span></figcaption></figure></div>`).join('');
+  return `<section class="testimonials" aria-labelledby="testimonials-title"><div class="testimonials__heading"><div class="kicker"><div class="kicker-line"></div><span class="kicker-text">${ta ? 'வாடிக்கையாளர் விமர்சனங்கள்' : 'Client reviews'}</span></div><h2 id="testimonials-title">${ta ? 'வாடிக்கையாளர்கள் சொல்வது' : 'What our clients say'}</h2></div><div class="testimonials__carousel" role="group" aria-roledescription="carousel" aria-label="Client testimonials"><div class="testimonials__toolbar"><button class="testimonials__button" type="button" aria-label="Previous review">‹</button><span class="testimonials__stars" role="img" aria-label="5 out of 5 stars">★★★★★</span><button class="testimonials__button" type="button" aria-label="Next review">›</button></div><div class="testimonials__viewport"><div class="testimonials__track" aria-live="polite">${slides}</div></div></div></section>`;
 }
 
 function orderingStepsBlock() {
@@ -260,7 +330,7 @@ function relatedBlock(id, p) {
   const designs = others.map(o => `<li><a href="/explore/designs/${o.id}/">${esc(designName(o))}</a></li>`).join('');
   const guide = relatedGuide(id, p);
   return `<section class="related-designs" aria-labelledby="related-designs-title"><h2 id="related-designs-title">You may also like</h2><ul>${designs}</ul></section>`
-    + `<section class="related-guide" aria-label="Related guide"><span class="related-guide-label">From our blog</span><a class="related-guide-link" href="${guide[0]}"><span>Related guide</span><strong>${esc(guide[1])}</strong></a></section>`;
+    + `<section class="related-guide" aria-label="Related guide"><span class="related-guide-label">From our blog</span> <a class="related-guide-link" href="${guide[0]}"><span>Related guide</span> <strong>${esc(guide[1])}</strong></a></section>`;
 }
 
 function productSchema(id, p) {
@@ -271,8 +341,10 @@ function productSchema(id, p) {
     '@type': 'Product',
     name: `${designName(p)} – Aari embroidery on your blouse`,
     description: `Hand Aari embroidery service: we embroider this design on the blouse you send us. ${p.description}`,
-    image: p.images.map(file => `${SITE}/explore/designs/${id}/${webp(file)}`),
+    image: p.images.map((file, i) => imageObject(id, i)),
+    url,
     sku: id,
+    itemCondition: 'https://schema.org/NewCondition',
     category: p.specs.category,
     brand: { '@type': 'Brand', name: 'Khadeeja Designs' },
     offers: {
@@ -332,21 +404,134 @@ function syncProduct(html, id, file) {
 /* ------------------------------------------------------------------ price guide table */
 
 /** Rupee bands for the price guide, generated from product.json so they always match listed prices. */
-function priceTableBlock() {
-  const bands = [
-    ['Light / accent work', 'Neckline and sleeve borders, scattered motifs', p => p.price < 3000],
-    ['Medium / balanced work', 'Several coordinated sections, beads and tassels', p => p.price >= 3000 && p.price < 6000],
-    ['Heavy / bridal work', 'Dense motifs over most of the blouse, layered embellishment', p => p.price >= 6000],
-  ];
-  const rows = bands.map(([name, scope, test]) => {
-    const list = productIds.map(id => ({ id, ...products[id] })).filter(test).sort((a, b) => a.price - b.price);
+const PRICE_TABLE_TEXT = {
+  en: {
+    bands: [
+      ['Light / accent work', 'Neckline and sleeve borders, scattered motifs'],
+      ['Medium / balanced work', 'Several coordinated sections, beads and tassels'],
+      ['Heavy / bridal work', 'Dense motifs over most of the blouse, layered embellishment'],
+    ],
+    from: 'from', caption: 'Khadeeja Designs Aari embroidery prices (embroidery on your blouse; blouse not included; courier outside Trichy quoted separately)',
+    head: ['Work level', 'Price', 'Typical coverage', 'Our designs'],
+  },
+  ta: {
+    bands: [
+      ['லைட் / சிம்பிள் ஆரி வேலை (Light)', 'கழுத்து, கை பார்டர், அங்கங்கே சின்ன மோட்டிஃப்'],
+      ['மீடியம் ஆரி வேலை (Medium)', 'சில பகுதிகளில் சேர்ந்த டிசைன், பீட்ஸ், குஞ்சம் (tassels)'],
+      ['ஹெவி / மணப்பெண் ஆரி வேலை (Heavy bridal)', 'பிளவுஸ் முழுக்க அடர்த்தியான மோட்டிஃப், அடுக்கு வேலைப்பாடு'],
+    ],
+    from: 'ஆரம்ப விலை', caption: 'Khadeeja Designs ஆரி வேலை விலை (உங்கள் பிளவுஸில் கை எம்ப்ராய்டரி மட்டும்; பிளவுஸ் சேர்க்கவில்லை; திருச்சிக்கு வெளியே கூரியர் கட்டணம் தனி)',
+    head: ['வேலை வகை', 'விலை', 'எவ்வளவு வேலை', 'எங்கள் டிசைன்கள்'],
+  },
+};
+
+function priceTableBlock(lang = 'en') {
+  const t = PRICE_TABLE_TEXT[lang] || PRICE_TABLE_TEXT.en;
+  const tests = [p => p.price < 3000, p => p.price >= 3000 && p.price < 6000, p => p.price >= 6000];
+  const rows = t.bands.map(([name, scope], i) => {
+    const list = productIds.map(id => ({ id, ...products[id] })).filter(tests[i]).sort((a, b) => a.price - b.price);
     if (!list.length) return '';
-    const lo = list[0].price; const hi = list[list.length - 1].price;
-    const range = lo === hi ? `from ${rupees(lo)}` : `${rupees(lo)}–${rupees(hi)}`;
+    // The light band starts at the studio's starting price (site-config.json), below the cheapest listed design.
+    const lo = i === 0 ? Math.min(STARTING_PRICE, list[0].price) : list[0].price;
+    const hi = list[list.length - 1].price;
+    const range = i === 0 || lo === hi ? `${t.from} ${rupees(lo)}` : `${rupees(lo)}–${rupees(hi)}`;
     const links = list.map(p => `<a href="/explore/designs/${p.id}/">${esc(designName(p))}</a> (${rupees(p.price)})`).join(', ');
-    return `<tr><th scope="row">${name}</th><td>${range}</td><td>${scope}</td><td>${links}</td></tr>`;
+    // data-label: the column heading, shown above each cell when the table stacks into cards on phones.
+    const cell = (col, html) => `<td data-label="${esc(t.head[col])}">${html}</td>`;
+    return `<tr><th scope="row">${name}</th>${cell(1, range)}${cell(2, scope)}${cell(3, links)}</tr>`;
   }).join('');
-  return `<div class="price-table-wrap"><table class="price-table"><caption>Khadeeja Designs Aari embroidery prices (embroidery on your blouse; blouse not included; courier outside Trichy quoted separately)</caption><thead><tr><th scope="col">Work level</th><th scope="col">Price</th><th scope="col">Typical coverage</th><th scope="col">Our designs</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="price-table-wrap"><table class="price-table price-table--cards"><caption>${t.caption}</caption><thead><tr>${t.head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+/* ------------------------------------------------------------------ Trichy studio page (EN + TA) */
+
+/** Photos shown on the Trichy page: every design's front, plus the jhumka back (its signature detail). */
+const TRICHY_PHOTOS = [
+  ...productIds.map(id => [id, 0]),
+  ['emerald-jhumka-elegance', 1],
+].filter(([id, i]) => products[id] && products[id].images[i]);
+
+const photoAlt = (p, i) => (p.imageAlts && p.imageAlts[i]) || p.imageAlt;
+
+function trichyGalleryBlock(lang = 'en') {
+  const ta = lang === 'ta';
+  const cards = TRICHY_PHOTOS.map(([id, i]) => {
+    const p = products[id];
+    const file = p.images[i];
+    const dir = `/explore/designs/${id}`;
+    const view = /back/i.test(file) ? (ta ? 'பின்புறம்' : 'Back') : (ta ? 'முன்புறம்' : 'Front');
+    return `<a class="trichy-photo site-card site-card--interactive" href="${dir}/"><img src="${dir}/${variant(file, '_480w')}" srcset="${dir}/${variant(file, '_360w')} 360w, ${dir}/${variant(file, '_480w')} 480w, ${dir}/${variant(file, '_720w')} 720w" sizes="(max-width: 600px) calc(50vw - 26px), (max-width: 900px) 30vw, 22vw" alt="${esc(photoAlt(p, i))}" width="480" height="480" loading="lazy" decoding="async"${ta ? ' lang="en"' : ''}><span class="trichy-photo__body"><strong>${esc(designName(p))}</strong> <span>${view} · ${rupees(p.price)}</span></span></a>`;
+  }).join(' ');
+  return `<div class="trichy-gallery">${cards}</div>`;
+}
+
+/** ImageObject for each photo in the Trichy gallery (Google Images / Lens). */
+function trichyImagesSchema(urlPath) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ImageGallery',
+    '@id': `${SITE}${urlPath}#gallery`,
+    name: 'Hand Aari work from our Trichy studio',
+    url: `${SITE}${urlPath}`,
+    image: TRICHY_PHOTOS.map(([id, i]) => imageObject(id, i)),
+  };
+}
+
+function imageObject(id, i) {
+  const p = products[id];
+  return {
+    '@type': 'ImageObject',
+    contentUrl: `${SITE}/explore/designs/${id}/${webp(p.images[i])}`,
+    caption: photoAlt(p, i),
+    width: 1254,
+    height: 1254,
+    creator: { '@type': 'Organization', '@id': ORG_ID, name: biz.name },
+    creditText: biz.name,
+    copyrightNotice: `© ${biz.name}`,
+    license: `${SITE}/policies/`,
+    acquireLicensePage: `${SITE}/contact/`,
+  };
+}
+
+function trichyStepsBlock(lang = 'en') {
+  const steps = lang === 'ta' ? config.trichyOrderingStepsTa : config.trichyOrderingSteps;
+  const items = steps.map((st, i) => `<li><div class="ordering-steps__title"><span class="ordering-steps__number">${lang === 'ta' ? 'படி' : 'Step'} 0${i + 1} · ${esc(st.days)}</span><h3>${esc(st.title)}</h3></div><p>${esc(st.description)}</p></li>`).join('');
+  return `<ol class="trichy-steps">${items}</ol>`;
+}
+
+/** Instagram reels as facades: a local photo and a play icon linking out. No Instagram script is loaded. */
+function trichyReelsBlock(lang = 'en') {
+  const ta = lang === 'ta';
+  const cards = (config.instagramReels || []).map((r, n) => {
+    const p = products[r.design];
+    if (!p) return '';
+    const file = p.images[0];
+    const dir = `/explore/designs/${r.design}`;
+    const label = ta ? `Instagram-ல் ரீல் ${n + 1} பாருங்கள்: ${designName(p)}` : `Watch reel ${n + 1} on Instagram: ${designName(p)}`;
+    return `<a class="reel-facade" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" data-reel-facade data-placement="reel_${n + 1}" aria-label="${esc(label)}"><img src="${dir}/${variant(file, '_480w')}" srcset="${dir}/${variant(file, '_360w')} 360w, ${dir}/${variant(file, '_480w')} 480w" sizes="(max-width: 900px) 60vw, 25vw" alt="" width="480" height="480" loading="lazy" decoding="async"><span class="reel-facade__play" aria-hidden="true"></span> <span class="reel-facade__label">${esc(designName(p))} · Instagram</span></a>`;
+  }).join(' ');
+  return `<div class="reel-facades">${cards}</div>`;
+}
+
+/** "5.0 on Google, 10 reviews": a link to the Google Business Profile. Text only; no rating schema. */
+function googleReviewsLink(lang = 'en') {
+  if (!biz.hasMap || !biz.googleReviewCount) return '';
+  const rating = Number(biz.googleRating).toFixed(1);
+  const text = lang === 'ta'
+    ? `Google-ல் ${rating} ★ · ${biz.googleReviewCount} விமர்சனங்கள் (reviews), படிக்க →`
+    : `${rating} ★ on Google · ${biz.googleReviewCount} reviews, read them →`;
+  return `<p class="google-reviews-link"><a href="${esc(biz.hasMap)}" target="_blank" rel="noopener" data-contact-method="directions" data-placement="reviews">${text}</a></p>`;
+}
+
+/** Trichy-page blocks, written wherever a page has their markers (both Trichy pages and the Tamil home). */
+function syncTrichy(html, rel, lang, urlPath) {
+  const has = name => html.includes(`<!-- ${name}:start -->`);
+  if (has('trichy-gallery')) html = setBlock(html, 'trichy-gallery', trichyGalleryBlock(lang), { file: rel });
+  if (has('trichy-steps')) html = setBlock(html, 'trichy-steps', trichyStepsBlock(lang), { file: rel });
+  if (has('trichy-reels')) html = setBlock(html, 'trichy-reels', trichyReelsBlock(lang), { file: rel });
+  if (has('google-reviews')) html = setBlock(html, 'google-reviews', googleReviewsLink(lang), { file: rel });
+  if (has('trichy-images-schema')) html = setBlock(html, 'trichy-images-schema', jsonLd(trichyImagesSchema(urlPath), 'data-gallery'), { file: rel });
+  return html;
 }
 
 /* ------------------------------------------------------------------ FAQ schema */
@@ -386,14 +571,14 @@ const slugify = text => plain(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').re
 
 function articleContinueBlock(slug) {
   const i = blogArticles.findIndex(a => a.slug === slug);
-  const card = (a, label, cls) => a ? `<a class="article-pagination-link ${cls}" href="../${a.slug}/"><span>${label}</span><strong>${esc(a.title)}</strong><small>${esc(a.date)}</small></a>` : '';
+  const card = (a, label, cls) => a ? `<a class="article-pagination-link ${cls}" href="../${a.slug}/"><span>${label}</span> <strong>${esc(a.title)}</strong> <small>${esc(a.date)}</small></a> ` : '';
   const last = blogArticles.length - 1;
   const cards = i === 0
     ? card(blogArticles[1], 'Next article →', 'article-pagination-link--previous') + card(blogArticles[2], 'Also read', 'article-pagination-link--next')
     : i === last
       ? card(blogArticles[i - 1], '← Previous article', 'article-pagination-link--previous') + card(blogArticles[i - 2], 'Also read', 'article-pagination-link--next')
       : card(blogArticles[i - 1], '← Previous article', 'article-pagination-link--previous') + card(blogArticles[i + 1], 'Next article →', 'article-pagination-link--next');
-  return `<div class="vine vine--continue" aria-hidden="true">${threadVineSvg()}</div><nav class="article-pagination" aria-label="Continue reading"><span class="article-pagination-label">Continue reading</span>${cards}</nav>`
+  return `<div class="vine vine--continue" aria-hidden="true">${threadVineSvg()}</div><nav class="article-pagination" aria-label="Continue reading"><span class="article-pagination-label">Continue reading</span> ${cards}</nav>`
     + `<section class="article-community" aria-labelledby="article-community-title"><h2 id="article-community-title">Continue the conversation &amp; read more</h2><p>Discuss Aari embroidery techniques, bridal blouse styling, or share your thoughts with our community.</p><div class="article-community-links"><a href="https://www.reddit.com/r/AariEmbroidery/" target="_blank" rel="noopener noreferrer" aria-label="Discuss Aari embroidery in the r/AariEmbroidery community">Join the community thread ↗</a><a href="https://medium.com/@khadeejadesigns" target="_blank" rel="noopener noreferrer" aria-label="Follow Khadeeja Designs articles on Medium">Follow our articles on Medium ↗</a></div></section>`;
 }
 
@@ -447,7 +632,7 @@ function syncArticle(html, slug, file) {
 function articleContactBar(slug, title) {
   const message = `Hi Khadeeja Designs, I read "${title}" (${SITE}/blog/${slug}/) and I'd like to ask about Aari work.`;
   return `\n<div class="article-contact-bar mobile-contact-bar" role="group" aria-label="Contact Khadeeja Designs">`
-    + `<a class="button button--gold mobile-contact-bar__whatsapp whatsapp-link" href="${esc(whatsappUrl(message))}" aria-label="Ask Khadeeja Designs on WhatsApp" data-contact-method="whatsapp" data-placement="sticky"><span class="whatsapp-label">WhatsApp</span></a>`
+    + `<a class="button button--gold mobile-contact-bar__whatsapp whatsapp-link" href="${esc(whatsappUrl(message))}" aria-label="Ask Khadeeja Designs on WhatsApp" data-contact-method="whatsapp" data-placement="sticky"><span class="whatsapp-label">WhatsApp</span></a> `
     + `<a class="button button--ghost mobile-contact-bar__call" href="tel:+${WA_NUMBER}" aria-label="Call Khadeeja Designs at ${displayPhone}" data-contact-method="call" data-placement="sticky">Call</a>`
     + '</div>\n';
 }
@@ -484,7 +669,7 @@ function syncPriceGuideCtas(html, file) {
 /* ------------------------------------------------------------------ BlogPosting schema */
 
 const metaContentOf = (html, prop) => (html.match(new RegExp(`<meta (?:property|name)="${prop}" content="([^"]*)"`)) || [])[1];
-const ORG_REF = { '@type': 'Organization', '@id': biz.id, name: biz.name, url: biz.url, logo: biz.logo };
+const ORG_REF = { '@type': 'Organization', '@id': ORG_ID, name: biz.name, url: biz.url, logo: biz.logo };
 // Blog posts are bylined to the person who does the work (site-config.json author), not just the business.
 const AUTHOR_REF = config.author ? {
   '@type': 'Person', '@id': `${SITE}/#author`, name: config.author.name, jobTitle: config.author.jobTitle,
@@ -529,6 +714,7 @@ function syncArticleSchema(html, slug, file) {
 }
 
 function ogImageFor(rel) {
+  rel = rel.replace(/^ta\//, '');
   const product = rel.match(/^explore\/designs\/([a-z0-9-]+)\/index\.html$/);
   if (product && fs.existsSync(path.join(root, 'explore/designs', product[1], 'og.jpg'))) return `${SITE}/explore/designs/${product[1]}/og.jpg`;
   const blog = rel.match(/^blog\/([a-z0-9-]+)\/index\.html$/);
@@ -551,13 +737,22 @@ for (const abs of walk()) {
     .replace(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${og}">`);
   html = setBlock(html, 'site-head', headBlock(hasOg), { file: rel, insert: (h, b) => h.replace(/(<meta charset="UTF-8">)/i, `$1\n${b}`) });
 
-  html = setBlock(html, 'site-footer', footerBlock(), { file: rel, fallback: /<footer\b[\s\S]*?<\/footer>/ });
-  html = setBlock(html, 'site-nav', navBlock(active), { file: rel, fallback: /<nav\b[^>]*>[\s\S]*?<\/nav>/ });
+  const urlPath = urlPathOf(rel);
+  const lang = langOf(urlPath);
+  html = setBlock(html, 'site-footer', footerBlock(lang), { file: rel, fallback: /<footer\b[\s\S]*?<\/footer>/ });
+  html = setBlock(html, 'site-nav', navBlock(active, urlPath), { file: rel, fallback: /<nav\b[^>]*>[\s\S]*?<\/nav>/ });
+  const pair = langPair(urlPath);
+  if (pair) {
+    html = setBlock(html, 'hreflang', hreflangBlock(pair), {
+      file: rel, insert: (h, b) => h.replace(/(<link rel="canonical" href="[^"]*">)/, `$1\n${b}`),
+    });
+  }
 
-  if (/<!-- testimonials:start -->/.test(html)) html = setBlock(html, 'testimonials', testimonialsBlock(), { file: rel });
+  if (/<!-- testimonials:start -->/.test(html)) html = setBlock(html, 'testimonials', testimonialsBlock(config.testimonials, lang), { file: rel });
   if (/<!-- ordering-steps:start -->/.test(html)) html = setBlock(html, 'ordering-steps', orderingStepsBlock(), { file: rel });
 
-  if (/<!-- price-table:start -->/.test(html)) html = setBlock(html, 'price-table', priceTableBlock(), { file: rel });
+  if (/<!-- price-table:start -->/.test(html)) html = setBlock(html, 'price-table', priceTableBlock(lang), { file: rel });
+  html = syncTrichy(html, rel, lang, urlPath);
   html = html.replace(/<!-- thread-vine:start -->[\s\S]*?<!-- thread-vine:end -->/g, () => `<!-- thread-vine:start -->${threadVineSvg()}<!-- thread-vine:end -->`);
   if (/"@type":\s*"FAQPage"/.test(html)) html = syncFaqSchema(html, rel);
 

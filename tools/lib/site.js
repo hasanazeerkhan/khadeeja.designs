@@ -66,6 +66,24 @@ function heroImageOf(html) {
   return files.length ? files[0][1] : null;
 }
 
+/* ------------------------------------------------------------------ languages */
+
+/** English page → its Tamil version. Both list each other (and x-default → English) as hreflang alternates. */
+const LANG_PAIRS = {
+  '/': '/ta/',
+  '/aari-work-trichy/': '/ta/aari-work-trichy/',
+  '/blog/aari-work-blouse-price-guide/': '/ta/blog/aari-work-blouse-price-guide/',
+};
+/** "aari-work-trichy/index.html" → "/aari-work-trichy/" */
+const urlPathOf = rel => `/${rel.replace(/(^|\/)index\.html$/, '$1')}`.replace(/^\/\/$/, '/');
+const langOf = urlPath => (urlPath === '/ta/' || urlPath.startsWith('/ta/') ? 'ta' : 'en');
+/** { en, ta } URL paths for a page that has a translation, otherwise null. */
+function langPair(urlPath) {
+  if (LANG_PAIRS[urlPath]) return { en: urlPath, ta: LANG_PAIRS[urlPath] };
+  const en = Object.keys(LANG_PAIRS).find(key => LANG_PAIRS[key] === urlPath);
+  return en ? { en, ta: urlPath } : null;
+}
+
 /* ------------------------------------------------------------------ WhatsApp and phone */
 
 const WA_NUMBER = String(config.whatsappNumber || '').replace(/\D/g, '');
@@ -84,4 +102,5 @@ module.exports = {
   root, SITE, SKIP_DIRS, readJson, relPath, config, productIds, products,
   esc, rupees, jsonLd, plain, walk, setBlock, heroImageOf,
   WA_NUMBER, encodeQueryValue, whatsappUrl, displayPhone, WA_ICON,
+  LANG_PAIRS, urlPathOf, langOf, langPair,
 };
