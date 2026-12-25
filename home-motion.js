@@ -36,19 +36,31 @@
      gold work), so the thread seems to travel. Every frame then shows the silk, the blue tracing
      on it, and every stitch or bead whose turn has come. */
   function buildStitch(canvas) {
+    // The preparation below is heavy, so it runs in short slices and hands the main thread back
+    // between them; one long run would freeze taps and scrolling on a phone.
+    let began = 0;
+    const tired = () => performance.now() - began > 8;
+    const rest = async () => {
+      await (window.scheduler?.yield ? scheduler.yield() : new Promise(done => setTimeout(done, 0)));
+      began = performance.now();
+    };
     const wide = canvas.getBoundingClientRect().width * Math.min(2, window.devicePixelRatio || 1) > 800;
     const W = wide ? 1024 : 768;
     const H = wide ? 683 : 512;
     const base = canvas.dataset.base;
     const load = src => { const img = new Image(); img.src = src; return img.decode().then(() => img); };
-    return Promise.all([`${base}hero_${W}w.webp`, `${base}plain_${W}w.webp`, `${base}mask_${W}w.png`].map(load)).then(([full, plain, mask]) => {
+    return Promise.all([`${base}hero_${W}w.webp`, `${base}plain_${W}w.webp`, `${base}mask_${W}w.png`].map(load)).then(async ([full, plain, mask]) => {
+      await rest();
       canvas.width = W;
       canvas.height = H;
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       const pixels = img => { ctx.clearRect(0, 0, W, H); ctx.drawImage(img, 0, 0, W, H); return new Uint32Array(ctx.getImageData(0, 0, W, H).data.buffer.slice(0)); };
       const fullPx = pixels(full);
+      await rest();
       const plainPx = pixels(plain);
+      await rest();
       const maskPx = pixels(mask);
+      await rest();
       ctx.clearRect(0, 0, W, H);
       const total = W * H;
       const kind = new Uint8Array(total);              // 0 silk, 1 gold work, 2 beads
@@ -64,6 +76,7 @@
       const list = [];
       let maxT = 0;
       for (let start = 0; start < total; start++) {
+        if (!(start & 4095) && tired()) await rest();
         if (!kind[start] || seen[start]) continue;
         // Collect the connected piece (same kind), find its pixel nearest the neckline point.
         const k = kind[start];
@@ -71,6 +84,7 @@
         queue[tail++] = start; seen[start] = 1;
         let seed = start, best = Infinity;
         while (head < tail) {
+          if (!(head & 4095) && tired()) await rest();
           const i = queue[head++];
           const x = i % W, y = (i / W) | 0;
           const d = (x - ox) ** 2 + (y - oy) ** 2;
@@ -93,6 +107,7 @@
         head = 0; tail = 0;
         queue[tail++] = seed; depth[seed] = 0;
         while (head < tail) {
+          if (!(head & 4095) && tired()) await rest();
           const i = queue[head++];
           const t = from + depth[i];
           order[i] = t; list.push(i);
@@ -106,6 +121,7 @@
         }
       }
       for (const i of list) order[i] /= maxT || 1;
+      await rest();
 
       // Tracing: dotted outlines of all the work, drawn on the silk only.
       const edge = new Uint8Array(total);
@@ -120,6 +136,7 @@
       const traceAt = new Float32Array(total);        // the tracing sweeps out in plain distance
       for (const i of list) if (edge[i]) traceAt[i] = Math.hypot(i % W - ox, ((i / W) | 0) - oy) / reach;
 
+      await rest();
       /* ---- prelude: cloth, chalk outline, cut, seam ---- */
       const sc = W / 768;
       const plainA = new Uint8Array(total);
@@ -141,6 +158,7 @@
       const clothPx = new Uint32Array(total);
       const rgba = (r, g, b, a = 255) => ((a << 24) | (Math.max(0, Math.min(255, b | 0)) << 16) | (Math.max(0, Math.min(255, g | 0)) << 8) | Math.max(0, Math.min(255, r | 0))) >>> 0;
       for (let y = cy0; y <= cy1; y++) {
+        if (tired()) await rest();
         for (let x = cx0; x <= cx1; x++) {
           const fold = 1 + 0.03 * Math.sin(x * 0.011 / sc + Math.sin(y * 0.007 / sc) * 0.9) + 0.012 * Math.sin(y * 0.028 / sc);
           const weave = (x ^ y) & 1 ? 1.018 : 0.982;
@@ -165,6 +183,7 @@
           if (x === 0 || x === W - 1 || i < W || i >= total - W || plainA[i - 1] < 128 || plainA[i + 1] < 128 || plainA[i - W] < 128 || plainA[i + W] < 128) { dist[i] = 1; queue[tail++] = i; }
         }
         while (head < tail) {
+          if (!(head & 4095) && tired()) await rest();
           const i = queue[head++];
           const x = i % W;
           for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) {
@@ -176,7 +195,8 @@
       }
       // A ring of pixels gets an order along its length, starting at the top of the neckline and running
       // down both sides at once; side says which way (0 left, 1 right). Only the biggest ring is kept.
-      const ring = test => {
+      const ring = async test => {
+        await rest();
         const ids = [];
         for (let i = 0; i < total; i++) if (test(i)) ids.push(i);
         const ord = new Float32Array(total).fill(-1);
@@ -185,8 +205,10 @@
         let best = [];
         for (const start of ids) {
           if (mark[start] !== 1) continue;
+          if (tired()) await rest();
           const comp = [start]; mark[start] = 2;
           for (let h = 0; h < comp.length; h++) {
+            if (!(h & 1023) && tired()) await rest();
             const i = comp[h], x = i % W;
             for (let dy = -W; dy <= W; dy += W) for (let dx = -1; dx <= 1; dx++) {
               const j = i + dy + dx;
@@ -202,6 +224,7 @@
         const d = new Int32Array(total).fill(-1);
         const q = [seed]; d[seed] = 0; let maxD = 1;
         for (let h = 0; h < q.length; h++) {
+          if (!(h & 1023) && tired()) await rest();
           const i = q[h], x = i % W;
           for (let dy = -W; dy <= W; dy += W) for (let dx = -1; dx <= 1; dx++) {
             const j = i + dy + dx;
@@ -214,9 +237,9 @@
         for (const i of q) { ord[i] = d[i] / maxD; side[i] = i % W >= sx ? 1 : 0; }
         return { list: q, ord, side, len: d };
       };
-      const cutRing = ring(i => dist[i] === 1);
+      const cutRing = await ring(i => dist[i] === 1);
       const seamD = Math.round(9 * sc);
-      const seamRing = ring(i => dist[i] === seamD || dist[i] === seamD + 1);
+      const seamRing = await ring(i => dist[i] === seamD || dist[i] === seamD + 1);
       const dash = Math.max(3, Math.round(4 * sc));
 
       /* ---- relief: embroidery is raised (beads most), so it catches a moving light ---- */
@@ -226,17 +249,20 @@
         const tmp = new Float32Array(total), r = Math.max(1, Math.round(2 * sc));
         for (let pass = 0; pass < 2; pass++) {
           for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+            if (!x && tired()) await rest();
             let s = 0, n = 0;
             for (let d = -r; d <= r; d++) { const xx = x + d; if (xx >= 0 && xx < W) { s += height[y * W + xx]; n++; } }
             tmp[y * W + x] = s / n;
           }
           for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+            if (!x && tired()) await rest();
             let s = 0, n = 0;
             for (let d = -r; d <= r; d++) { const yy = y + d; if (yy >= 0 && yy < H) { s += tmp[yy * W + x]; n++; } }
             height[y * W + x] = s / n;
           }
         }
       }
+      await rest();
       const normX = new Float32Array(total), normY = new Float32Array(total);
       for (const i of list) {
         const x = i % W;
@@ -427,7 +453,8 @@
     }
     let state = null;
 
-    // Work out the stitching order only when the section is about to be seen.
+    // Work out the stitching order only when the section is about to be seen, and never while the
+    // page is still loading: on phones the section starts just below the hero, whose photo comes first.
     const near = new IntersectionObserver(entries => {
       if (!entries.some(e => e.isIntersecting)) return;
       near.disconnect();
@@ -436,7 +463,9 @@
         if (state) draw(state);
       }).catch(error => console.warn('Blouse stitching unavailable', error));
     }, { rootMargin: '150% 0px' });
-    near.observe(section);
+    const watch = () => near.observe(section);
+    const whenIdle = () => (window.requestIdleCallback ? requestIdleCallback(watch, { timeout: 1000 }) : setTimeout(watch, 200));
+    if (document.readyState === 'complete') whenIdle(); else addEventListener('load', whenIdle, { once: true });
 
     return function update() {
       const rect = section.getBoundingClientRect();
