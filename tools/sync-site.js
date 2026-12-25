@@ -11,6 +11,7 @@
  *   site-nav         primary navigation (with the active page marked)
  *   site-footer      footer
  *   testimonials     customer reviews (home, contact, product and service pages)
+ *   google-reviews   link to the Google reviews, under every testimonials block
  *   ordering-steps   "How ordering works" (home, contact)
  *   product-*        gallery, price + offer note, pricing scope, how-it-works strip, FAQs, related designs + guide, Product JSON-LD
  *   price-table      price bands on the price guide (from product.json)
@@ -513,13 +514,14 @@ function trichyReelsBlock(lang = 'en') {
   return `<div class="reel-facades">${cards}</div>`;
 }
 
-/** "5.0 on Google, 10 reviews": a link to the Google Business Profile. Text only; no rating schema. */
+/** "5.0 on Google, read our reviews": a link to the Google Business Profile. googleReviewCount 0 hides the number. Text only; no rating schema. */
 function googleReviewsLink(lang = 'en') {
-  if (!biz.hasMap || !biz.googleReviewCount) return '';
+  if (!biz.hasMap || !biz.googleRating) return '';
   const rating = Number(biz.googleRating).toFixed(1);
+  const count = Number(biz.googleReviewCount) || 0;
   const text = lang === 'ta'
-    ? `Google-ல் ${rating} ★ · ${biz.googleReviewCount} விமர்சனங்கள் (reviews), படிக்க →`
-    : `${rating} ★ on Google · ${biz.googleReviewCount} reviews, read them →`;
+    ? `Google-ல் ${rating} ★ · ${count ? `${count} ` : ''}விமர்சனங்கள் (reviews), படிக்க →`
+    : `${rating} ★ on Google · ${count ? `${count} reviews, read them` : 'Read our reviews'} →`;
   return `<p class="google-reviews-link"><a href="${esc(biz.hasMap)}" target="_blank" rel="noopener" data-contact-method="directions" data-placement="reviews">${text}</a></p>`;
 }
 
@@ -529,7 +531,6 @@ function syncTrichy(html, rel, lang, urlPath) {
   if (has('trichy-gallery')) html = setBlock(html, 'trichy-gallery', trichyGalleryBlock(lang), { file: rel });
   if (has('trichy-steps')) html = setBlock(html, 'trichy-steps', trichyStepsBlock(lang), { file: rel });
   if (has('trichy-reels')) html = setBlock(html, 'trichy-reels', trichyReelsBlock(lang), { file: rel });
-  if (has('google-reviews')) html = setBlock(html, 'google-reviews', googleReviewsLink(lang), { file: rel });
   if (has('trichy-images-schema')) html = setBlock(html, 'trichy-images-schema', jsonLd(trichyImagesSchema(urlPath), 'data-gallery'), { file: rel });
   return html;
 }
@@ -748,7 +749,12 @@ for (const abs of walk()) {
     });
   }
 
-  if (/<!-- testimonials:start -->/.test(html)) html = setBlock(html, 'testimonials', testimonialsBlock(config.testimonials, lang), { file: rel });
+  if (/<!-- testimonials:start -->/.test(html)) {
+    html = setBlock(html, 'testimonials', testimonialsBlock(config.testimonials, lang), { file: rel });
+    html = setBlock(html, 'google-reviews', googleReviewsLink(lang), {
+      file: rel, insert: (h, b) => h.replace('<!-- testimonials:end -->', () => `<!-- testimonials:end -->${b}`),
+    });
+  }
   if (/<!-- ordering-steps:start -->/.test(html)) html = setBlock(html, 'ordering-steps', orderingStepsBlock(), { file: rel });
 
   if (/<!-- price-table:start -->/.test(html)) html = setBlock(html, 'price-table', priceTableBlock(lang), { file: rel });

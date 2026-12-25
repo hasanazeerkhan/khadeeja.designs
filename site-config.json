@@ -48,7 +48,7 @@
     ],
     "cityDisplay": "Tiruchirappalli (Trichy)",
     "googleRating": 5,
-    "googleReviewCount": 10,
+    "googleReviewCount": 0,
     "directions": "Jaffersha Street, near Big Bazaar Street",
     "areasServed": [
       "Trichy (Tiruchirappalli)",
@@ -154,6 +154,13 @@
     {
       "name": "Affaan Junaira",
       "quote": "Masha Allah 👌 nice ...",
+      "rating": 5,
+      "source": "Google",
+      "date": "TODO(owner)"
+    },
+    {
+      "name": "Jahitha Umar",
+      "quote": "I had a very good experience with Khadeeja Designs. The Aari embroidery work was beautiful, neat and well finished. The bridal blouse design came out exactly as I expected. The quality of the work and attention to detail were excellent. They provide beautiful Aari embroidery and customised blouse designs. Highly recommended!",
       "rating": 5,
       "source": "Google",
       "date": "TODO(owner)"

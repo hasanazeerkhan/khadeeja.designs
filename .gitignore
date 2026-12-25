@@ -9,3 +9,7 @@
 /seo-check.json
 /out.json
 /out-content.json
+
+# Created by Netlify while it builds (plugins, caches). Must stay ignored:
+# tools/build.js refuses a production deploy if git sees any untracked file.
+/.netlify/

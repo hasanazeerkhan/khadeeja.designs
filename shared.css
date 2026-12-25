@@ -320,6 +320,9 @@ nav {
 .testimonials img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
 .testimonials__button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--border-mid); border-radius: var(--radius-sm); background: var(--black); color: var(--gold-light); cursor: pointer; font: 22px/1 var(--sans); }
 .testimonials__button:hover, .testimonials__button:focus-visible { border-color: var(--gold-light); }
+/* Google reviews link under the testimonials */
+.google-reviews-link { max-width: 1420px; margin: -24px auto 0; padding: 0 52px 40px; font: 14px/1.6 var(--sans); }
+.google-reviews-link a { color: var(--gold-light); }
 .related-guide { margin: 28px 0; color: var(--t2); font: 13px/1.8 var(--sans); }
 .related-guide a, .related-designs a { color: var(--gold-light); }
 .related-designs { margin-top: 36px; border-top: 1px solid var(--border); padding-top: 20px; }
@@ -335,6 +338,7 @@ nav {
   .whatsapp-float .whatsapp-icon { width: 28px; height: 28px; flex-basis: 28px; }
   .ordering-steps, .testimonials { padding: 36px 20px; }
   .testimonials__slide { padding: 18px 16px 20px; }
+  .google-reviews-link { padding: 0 20px 32px; }
   .ordering-steps ol { grid-template-columns: 1fr; }
   .ordering-steps li { min-height: 0; padding: 20px 18px; }
   .contact-whatsapp, .product-whatsapp { margin-left: 0; width: 100%; text-align: center; }

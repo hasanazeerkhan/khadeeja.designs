@@ -53,10 +53,6 @@ main{flex:1;}
 .trichy-photo__body{display:block;padding:12px 14px 14px;font:12px/1.5 var(--sans);color:var(--t3);}
 .trichy-photo__body strong{display:block;color:var(--t1);font:400 18px/1.25 var(--serif);}
 
-/* Reviews link under the testimonials */
-.google-reviews-link{max-width:1420px;margin:-24px auto 0;padding:0 52px 40px;font:14px/1.6 var(--sans);}
-.google-reviews-link a{color:var(--gold-light);}
-
 /* How ordering works (5 steps with days) */
 .trichy-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none;}
 .trichy-steps li{display:flex;flex-direction:column;min-width:0;min-height:0;padding:20px 18px;border:1px solid var(--border);border-radius:var(--radius-card,8px);}
@@ -92,7 +88,6 @@ main{flex:1;}
   .studio-map{min-height:0;height:300px;}
   .trichy-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
   .trichy-steps{grid-template-columns:1fr;}
-  .google-reviews-link{padding:0 20px 32px;}
   .reel-facades{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
 }
 @media(max-width:899px){body.trichy-page{padding-bottom:84px;padding-bottom:calc(84px + env(safe-area-inset-bottom));}}
