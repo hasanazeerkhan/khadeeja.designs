@@ -56,7 +56,7 @@ if (process.env.CONTEXT === 'production' && (!commit || uncommitted)) {
 // 4. Publish only what visitors need
 const PRIVATE = new Set([
   '.git', '.github', '.gitignore', 'node_modules', 'dist', 'scripts', 'tools', 'ScreemingFrogResults',
-  'README.md', 'SEO-IMPLEMENTATION-REPORT.md', 'netlify.toml', 'package.json', 'package-lock.json',
+  'README.md', 'CLAUDE.md', 'SEO.md', 'TAMIL-REVIEW.md', 'netlify.toml', 'package.json', 'package-lock.json',
   'seo-compliance.js', 'seo-meta.json', 'seo-check.json', 'out.json', 'out-content.json', 'site-config.json',
 ]);
 // Belt and braces: hidden folders (tool caches, editor settings) and non-web file types never ship,

@@ -1,5 +1,4 @@
 /ScreemingFrogResults
-/SEO-IMPLEMENTATION-REPORT.md
 
 # Build output
 /dist/
@@ -13,3 +12,6 @@
 # Created by Netlify while it builds (plugins, caches). Must stay ignored:
 # tools/build.js refuses a production deploy if git sees any untracked file.
 /.netlify/
+
+# Local list of live URLs to paste into Search Console / crawlers
+crawl-urls.txt

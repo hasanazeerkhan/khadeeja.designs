@@ -125,86 +125,24 @@
 
 .product-actions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
-  gap: 12px;
+  gap: 10px;
   width: min(100%, 500px);
-  margin-top: 18px;
+  margin-top: 20px;
 }
 
-.product-actions > .cta,
-.product-actions > .product-whatsapp {
+.product-actions .button {
   display: flex;
-  width: 100%;
-  min-height: 54px;
-  min-width: 0;
-  box-sizing: border-box;
+  min-height: 52px;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
-  padding: 10px 8px;
   text-align: center;
-  white-space: normal;
-  font-size: 13px;
-  line-height: 1.2;
-  transition: background .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease;
 }
 
-.product .product-whatsapp {
-  margin: 0;
-  border-color: var(--border-mid);
-  background: transparent;
-  color: var(--t2);
-  flex-wrap: nowrap;
-  gap: 4px;
-  white-space: nowrap;
-}
-
-.product .product-whatsapp .whatsapp-prefix {
-  color: var(--gold-light);
-  font-size: inherit;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.product .product-whatsapp .whatsapp-icon {
-  width: 18px;
-  height: 18px;
-  flex-basis: 18px;
-}
-
-@media (max-width: 400px) {
-  .product-actions > .product-whatsapp {
-    gap: 3px;
-    padding-right: 4px;
-    padding-left: 4px;
-  }
-
-  .product .product-whatsapp .whatsapp-prefix {
-    font-size: inherit;
-  }
-
-  .product .product-whatsapp .whatsapp-icon {
-    width: 16px;
-    height: 16px;
-    flex-basis: 16px;
-  }
-}
-
-.product .cta:hover,
-.product .product-whatsapp:hover {
-  transform: translateY(-1px);
-}
-
-.product .cta:hover {
-  box-shadow: 0 8px 20px rgba(184, 134, 11, .16);
-}
-
-.product .product-whatsapp:hover {
-  border-color: var(--gold);
-  background: transparent;
-  color: var(--t1);
+.product-actions .whatsapp-icon {
+  width: 20px;
+  height: 20px;
 }
 
 .related-guide {
@@ -325,10 +263,6 @@
 
   .product .price {
     font-size: 24px !important;
-  }
-
-  .product .product-whatsapp {
-    padding-inline: 6px;
   }
 
   .pricing-scope { margin-right: 0; padding: 14px; }

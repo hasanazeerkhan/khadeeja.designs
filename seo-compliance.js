@@ -320,7 +320,8 @@ if (on('products')) {
     // product page
     const page = byUrl.get(url);
     if (!page) { err('products', 'page-missing', w, `no index.html in ${CFG.productsDir}/${folder}/`); continue; }
-    const body = page.text;
+    // Related-design cards carry the other designs' prices (generated from their own product.json).
+    const body = visibleText(page.html.replace(/<!-- product-related:start -->[\s\S]*?<!-- product-related:end -->/, ''));
     const toks = priceTokens(body);
     if (!toks.length) err('products', 'page-no-price', w, 'product page shows no price');
     for (const t of toks) if (!allowed.has(t)) err('products', 'page-price', w, `page shows ${inr(t)} but product.json price is ${inr(price)}`);

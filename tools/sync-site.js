@@ -28,7 +28,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {
   root, SITE, relPath, config, productIds, products, esc, rupees, jsonLd, plain, walk, setBlock, heroImageOf,
-  WA_NUMBER, whatsappUrl, displayPhone, WA_ICON, urlPathOf, langOf, langPair,
+  WA_NUMBER, whatsappUrl, displayPhone, WA_ICON, urlPathOf, langOf, langPair, assurancesHtml,
 } = require('./lib/site');
 
 const biz = config.business;
@@ -197,7 +197,7 @@ function navBlock(active, urlPath = '/') {
     return `<a class="nav-link${on ? ' active' : ''}" href="${href}"${on ? ' aria-current="page"' : ''}${ta && !p.taHref ? ' hreflang="en"' : ''}>${ta ? p.ta : p.label}</a>`;
   }).join(' ');
   const home = ta ? '/ta/' : '/';
-  return `<nav class="site-header" aria-label="${ta ? 'முதன்மை வழிசெலுத்தல்' : 'Primary navigation'}"><a class="brand" href="${home}" aria-label="Khadeeja Designs home">Khadeeja Designs</a> <div class="nav-center">${links} ${langSwitch(urlPath)} <a class="nav-cta button button--gold" data-button="gold" href="/contact/">${ta ? 'தொடர்பு' : 'Contact'}</a></div> ${langSwitch(urlPath, ' lang-switch--mobile')} <button class="hamburger" type="button" aria-label="${ta ? 'மெனு திறக்க' : 'Open navigation menu'}" aria-expanded="false"><span></span><span></span><span></span></button></nav>`;
+  return `<nav class="site-header" aria-label="${ta ? 'முதன்மை வழிசெலுத்தல்' : 'Primary navigation'}"><a class="brand" href="${home}" aria-label="Khadeeja Designs home">Khadeeja Designs</a> <div class="nav-center">${links} ${langSwitch(urlPath)} <a class="nav-cta button button--gold" data-button="gold" href="/contact/">${ta ? 'தொடர்பு' : 'Get a quote'}</a></div> ${langSwitch(urlPath, ' lang-switch--mobile')} <button class="hamburger" type="button" aria-label="${ta ? 'மெனு திறக்க' : 'Open navigation menu'}" aria-expanded="false"><span></span><span></span><span></span></button></nav>`;
 }
 
 const ICONS = {
@@ -252,7 +252,7 @@ function testimonialsBlock(list = config.testimonials, lang = 'en') {
   if (!Array.isArray(list) || !list.length) return '';
   const ta = lang === 'ta';
   const slides = list.map((t, i) => `<div class="testimonials__slide" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${list.length}" data-rating="${Math.max(1, Math.min(5, Number(t.rating) || 5))}"><figure><blockquote${ta ? ' lang="en"' : ''}>${esc(t.quote)}</blockquote><figcaption>${t.photo ? `<img src="${esc(t.photo)}" alt="" width="48" height="48" loading="lazy">` : ''}<span>${esc(t.name)}${t.city ? ` · ${esc(t.city)}` : ''}</span></figcaption></figure></div>`).join('');
-  return `<section class="testimonials" aria-labelledby="testimonials-title"><div class="testimonials__heading"><div class="kicker"><div class="kicker-line"></div><span class="kicker-text">${ta ? 'வாடிக்கையாளர் விமர்சனங்கள்' : 'Client reviews'}</span></div><h2 id="testimonials-title">${ta ? 'வாடிக்கையாளர்கள் சொல்வது' : 'What our clients say'}</h2></div><div class="testimonials__carousel" role="group" aria-roledescription="carousel" aria-label="Client testimonials"><div class="testimonials__toolbar"><button class="testimonials__button" type="button" aria-label="Previous review">‹</button><span class="testimonials__stars" role="img" aria-label="5 out of 5 stars">★★★★★</span><button class="testimonials__button" type="button" aria-label="Next review">›</button></div><div class="testimonials__viewport"><div class="testimonials__track" aria-live="polite">${slides}</div></div></div></section>`;
+  return `<section class="testimonials" aria-labelledby="testimonials-title"><div class="testimonials__heading"><div class="kicker"><div class="kicker-line"></div><span class="kicker-text">${ta ? 'வாடிக்கையாளர் கருத்துகள்' : 'Client reviews'}</span></div><h2 id="testimonials-title">${ta ? 'வாடிக்கையாளர்கள் சொல்வது' : 'What our clients say'}</h2></div><div class="testimonials__carousel" role="group" aria-roledescription="carousel" aria-label="Client testimonials"><div class="testimonials__toolbar"><button class="testimonials__button" type="button" aria-label="Previous review">‹</button><span class="testimonials__stars" role="img" aria-label="5 out of 5 stars">★★★★★</span><button class="testimonials__button" type="button" aria-label="Next review">›</button></div><div class="testimonials__viewport"><div class="testimonials__track" aria-live="polite">${slides}</div></div></div></section>`;
 }
 
 function orderingStepsBlock() {
@@ -328,7 +328,10 @@ function relatedBlock(id, p) {
   const others = productIds.filter(other => other !== id).map(other => ({ id: other, ...products[other] }))
     .sort((a, b) => (a.category === p.category ? 0 : 1) - (b.category === p.category ? 0 : 1) || Math.abs(a.price - p.price) - Math.abs(b.price - p.price))
     .slice(0, 2);
-  const designs = others.map(o => `<li><a href="/explore/designs/${o.id}/">${esc(designName(o))}</a></li>`).join('');
+  const designs = others.map(o => {
+    const img = suffix => `/explore/designs/${o.id}/${variant(o.images[0], suffix)}`;
+    return `<li><a href="/explore/designs/${o.id}/"><img src="${img('_360w')}" srcset="${img('_240w')} 240w, ${img('_360w')} 360w, ${img('_480w')} 480w" sizes="(max-width: 600px) 44vw, 260px" alt="${esc(o.imageAlt)}" width="360" height="360" loading="lazy" decoding="async"><strong>${esc(designName(o))}</strong> <span>${rupees(productPrice(o).price)} on your blouse</span></a></li>`;
+  }).join('');
   const guide = relatedGuide(id, p);
   return `<section class="related-designs" aria-labelledby="related-designs-title"><h2 id="related-designs-title">You may also like</h2><ul>${designs}</ul></section>`
     + `<section class="related-guide" aria-label="Related guide"><span class="related-guide-label">From our blog</span> <a class="related-guide-link" href="${guide[0]}"><span>Related guide</span> <strong>${esc(guide[1])}</strong></a></section>`;
@@ -417,11 +420,11 @@ const PRICE_TABLE_TEXT = {
   },
   ta: {
     bands: [
-      ['லைட் / சிம்பிள் ஆரி வேலை (Light)', 'கழுத்து, கை பார்டர், அங்கங்கே சின்ன மோட்டிஃப்'],
+      ['லைட் / சிம்பிள் ஆரி வேலை (Light)', 'கழுத்து, ஸ்லீவ் பார்டர், அங்கங்கே சின்ன மோட்டிஃப்'],
       ['மீடியம் ஆரி வேலை (Medium)', 'சில பகுதிகளில் சேர்ந்த டிசைன், பீட்ஸ், குஞ்சம் (tassels)'],
       ['ஹெவி / மணப்பெண் ஆரி வேலை (Heavy bridal)', 'பிளவுஸ் முழுக்க அடர்த்தியான மோட்டிஃப், அடுக்கு வேலைப்பாடு'],
     ],
-    from: 'ஆரம்ப விலை', caption: 'Khadeeja Designs ஆரி வேலை விலை (உங்கள் பிளவுஸில் கை எம்ப்ராய்டரி மட்டும்; பிளவுஸ் சேர்க்கவில்லை; திருச்சிக்கு வெளியே கூரியர் கட்டணம் தனி)',
+    from: 'ஆரம்ப விலை', caption: 'Khadeeja Designs ஆரி வேலை விலை (உங்கள் பிளவுஸில் கை எம்ப்ராய்டரி மட்டும்; பிளவுஸ் விலை இதில் சேராது; திருச்சிக்கு வெளியே கூரியர் கட்டணம் தனி)',
     head: ['வேலை வகை', 'விலை', 'எவ்வளவு வேலை', 'எங்கள் டிசைன்கள்'],
   },
 };
@@ -520,9 +523,45 @@ function googleReviewsLink(lang = 'en') {
   const rating = Number(biz.googleRating).toFixed(1);
   const count = Number(biz.googleReviewCount) || 0;
   const text = lang === 'ta'
-    ? `Google-ல் ${rating} ★ · ${count ? `${count} ` : ''}விமர்சனங்கள் (reviews), படிக்க →`
+    ? `Google-ல் ${rating} ★ · ${count ? `${count} ` : ''}கருத்துகள் (reviews), படிக்க →`
     : `${rating} ★ on Google · ${count ? `${count} reviews, read them` : 'Read our reviews'} →`;
-  return `<p class="google-reviews-link"><a href="${esc(biz.hasMap)}" target="_blank" rel="noopener" data-contact-method="directions" data-placement="reviews">${text}</a></p>`;
+  return `<p class="google-reviews-link"><a href="${esc(biz.hasMap)}" target="_blank" rel="noopener" data-contact-method="reviews" data-placement="reviews">${text}</a></p>`;
+}
+
+/** Rating beside the hero buttons: links to the reviews on the same page, so nobody leaves before reading them. */
+function heroProofBlock() {
+  if (!biz.googleRating) return '';
+  return ` <a href="#testimonials-title">Rated ${Number(biz.googleRating).toFixed(1)} ★ on Google</a>`;
+}
+
+/* ------------------------------------------------------------------ sticky contact bar */
+
+/** Pages that get the phone-only WhatsApp + Call bar here (design, blog, contact, Trichy and Tamil pages have their own). */
+const START_MESSAGE = "Hi Khadeeja Designs, I'd like Aari work on my blouse.\n\nEvent date: \nMy city: \nMy saree photo: ";
+const CONTACT_BAR_PAGES = {
+  'index.html': START_MESSAGE,
+  'explore/index.html': "Hi Khadeeja Designs, I've been looking at your designs and I'd like a quote.\n\nDesign I like: \nEvent date: \nMy saree photo: ",
+  'bridal-aari-blouse/index.html': "Hi Khadeeja Designs, I'm looking for a bridal Aari blouse.\n\nWedding date: \nMy city: \nMy saree photo: ",
+  'design-your-aari-work-blouse/index.html': START_MESSAGE,
+  'faq/index.html': 'Hi Khadeeja Designs, I have a question about Aari work: ',
+  'policies/index.html': 'Hi Khadeeja Designs, I have a question about ordering: ',
+  'blog/index.html': START_MESSAGE,
+};
+function siteContactBar(rel) {
+  const ask = /^(faq|policies)\//.test(rel);
+  return `<div class="site-contact-bar mobile-contact-bar" role="group" aria-label="Contact Khadeeja Designs"><a class="button mobile-contact-bar__whatsapp whatsapp-link" href="${esc(whatsappUrl(CONTACT_BAR_PAGES[rel]))}" data-contact-method="whatsapp" data-placement="sticky" data-static-label>${WA_ICON}<span>${ask ? 'Ask on WhatsApp' : 'Get my quote'}</span></a> <a class="button mobile-contact-bar__call" href="tel:+${WA_NUMBER}" aria-label="Call Khadeeja Designs at ${displayPhone}" data-contact-method="call" data-placement="sticky">Call</a></div>`;
+}
+
+/* ------------------------------------------------------------------ prices in hand-written copy */
+
+/** <span data-design-price="midnight-grace|min|max"> is filled from product.json, so copy can quote prices safely. */
+function syncDesignPrices(html, file) {
+  const all = productIds.map(id => productPrice(products[id]).price);
+  return html.replace(/(<span\b[^>]*\bdata-design-price="([a-z0-9-]+)"[^>]*>)[^<]*(<\/span>)/g, (_m, open, key, close) => {
+    const price = key === 'min' ? Math.min(...all) : key === 'max' ? Math.max(...all) : products[key] && productPrice(products[key]).price;
+    if (!price) throw new Error(`${file}: data-design-price="${key}" is not a design id, "min" or "max"`);
+    return `${open}${rupees(price)}${close}`;
+  });
 }
 
 /** Trichy-page blocks, written wherever a page has their markers (both Trichy pages and the Tamil home). */
@@ -580,7 +619,7 @@ function articleContinueBlock(slug) {
       ? card(blogArticles[i - 1], '← Previous article', 'article-pagination-link--previous') + card(blogArticles[i - 2], 'Also read', 'article-pagination-link--next')
       : card(blogArticles[i - 1], '← Previous article', 'article-pagination-link--previous') + card(blogArticles[i + 1], 'Next article →', 'article-pagination-link--next');
   return `<div class="vine vine--continue" aria-hidden="true">${threadVineSvg()}</div><nav class="article-pagination" aria-label="Continue reading"><span class="article-pagination-label">Continue reading</span> ${cards}</nav>`
-    + `<section class="article-community" aria-labelledby="article-community-title"><h2 id="article-community-title">Continue the conversation &amp; read more</h2><p>Discuss Aari embroidery techniques, bridal blouse styling, or share your thoughts with our community.</p><div class="article-community-links"><a href="https://www.reddit.com/r/AariEmbroidery/" target="_blank" rel="noopener noreferrer" aria-label="Discuss Aari embroidery in the r/AariEmbroidery community">Join the community thread ↗</a><a href="https://medium.com/@khadeejadesigns" target="_blank" rel="noopener noreferrer" aria-label="Follow Khadeeja Designs articles on Medium">Follow our articles on Medium ↗</a></div></section>`;
+    + `<section class="article-community" aria-labelledby="article-community-title"><h2 id="article-community-title">Continue the conversation &amp; read more</h2><p>Discuss Aari embroidery techniques, bridal blouse styling, or share your thoughts with our community.</p><div class="article-community-links"><a href="https://www.reddit.com/r/AariEmbroidery/" target="_blank" rel="noopener noreferrer">Join the community thread ↗</a><a href="https://medium.com/@khadeejadesigns" target="_blank" rel="noopener noreferrer">Follow our articles on Medium ↗</a></div></section>`;
 }
 
 function syncArticle(html, slug, file) {
@@ -756,6 +795,15 @@ for (const abs of walk()) {
     });
   }
   if (/<!-- ordering-steps:start -->/.test(html)) html = setBlock(html, 'ordering-steps', orderingStepsBlock(), { file: rel });
+
+  if (/<!-- assurances:start -->/.test(html)) html = setBlock(html, 'assurances', assurancesHtml(), { file: rel });
+  if (/<!-- hero-proof:start -->/.test(html)) html = setBlock(html, 'hero-proof', heroProofBlock(), { file: rel });
+  if (CONTACT_BAR_PAGES[rel]) {
+    html = setBlock(html, 'site-contact-bar', siteContactBar(rel), {
+      file: rel, insert: (h, b) => h.replace('<!-- site-footer:start -->', () => `${b}\n<!-- site-footer:start -->`),
+    });
+  }
+  html = syncDesignPrices(html, rel);
 
   if (/<!-- price-table:start -->/.test(html)) html = setBlock(html, 'price-table', priceTableBlock(lang), { file: rel });
   html = syncTrichy(html, rel, lang, urlPath);

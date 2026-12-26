@@ -21,6 +21,7 @@ function initPage() {
   initProductZoom();
   initFrontBackCompare();
   initTestimonials();
+  initContactBar();
 }
 
 /* Older pages use page-specific class names; map them onto the shared components. */
@@ -58,6 +59,19 @@ function initProductGallery() {
   }));
 }
 
+/* The phone contact bar steps aside while a section's own WhatsApp button ([data-own-cta]) is on screen. */
+function initContactBar() {
+  const bar = document.querySelector('.mobile-contact-bar');
+  const own = document.querySelectorAll('[data-own-cta]');
+  if (!bar || !own.length || !('IntersectionObserver' in window)) return;
+  const visible = new Set();
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => visible[entry.isIntersecting ? 'add' : 'delete'](entry.target));
+    bar.classList.toggle('is-away', visible.size > 0);
+  }, { rootMargin: '0px 0px -84px 0px', threshold: 0.4 });   // -84px: the strip the bar itself covers
+  own.forEach(el => observer.observe(el));
+}
+
 /* Reviews are static HTML; this only adds previous/next behaviour. */
 function initTestimonials() {
   document.querySelectorAll('.testimonials').forEach(section => {
@@ -68,7 +82,7 @@ function initTestimonials() {
     if (!slides.length || buttons.length < 2) return;
     let current = 0;
     const fit = () => { track.style.height = `${slides[current].offsetHeight}px`; };
-    const show = index => {
+    const show = (index, measure = true) => {
       current = (index + slides.length) % slides.length;
       track.style.transform = `translateX(-${current * 100}%)`;
       slides.forEach((slide, i) => slide.setAttribute('aria-hidden', String(i !== current)));
@@ -77,11 +91,11 @@ function initTestimonials() {
         stars.textContent = `${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}`;
         stars.setAttribute('aria-label', `${rating} out of 5 stars`);
       }
-      fit();
+      if (measure) fit();
     };
     buttons[0].addEventListener('click', () => show(current - 1));
     buttons[1].addEventListener('click', () => show(current + 1));
-    show(0);
+    show(0, !('ResizeObserver' in window));   // the observer measures after layout, without stalling the load
     if ('ResizeObserver' in window) {
       const observer = new ResizeObserver(fit);
       slides.forEach(slide => observer.observe(slide));
@@ -177,7 +191,7 @@ function initFrontBackCompare() {
   compare.type = 'button';
   compare.className = 'product-gallery__thumbnail product-gallery__compare';
   compare.setAttribute('aria-pressed', 'false');
-  compare.setAttribute('aria-label', 'Compare the front and back');
+  compare.setAttribute('aria-label', 'Front / back: compare the two photos');
   compare.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 2v20M8 10l-2 2 2 2M16 10l2 2-2 2"/></svg><span>Front / back</span>';
   group.appendChild(compare);
 
@@ -335,9 +349,7 @@ window.kdTrack = trackUx;
 
 function trackMarketingEvent(pixelEvent, gaEvent, parameters) {
   if (typeof window.fbq === 'function') window.fbq('track', pixelEvent, parameters);
-  else console.warn(`Meta Pixel is unavailable; ${pixelEvent} was not sent`);
   if (typeof window.gtag === 'function') window.gtag('event', gaEvent, parameters);
-  else console.warn(`GA4 is unavailable; ${gaEvent} was not sent`);
 }
 
 function installContactLinkTracking() {
@@ -351,6 +363,7 @@ function installContactLinkTracking() {
     if (!link) return;
     const method = link.dataset.contactMethod;
     const placement = link.dataset.placement || 'inline';
+    if (method === 'reviews') { trackClickEvent('reviews_click', placement); return; }
     if (method === 'directions') { trackClickEvent('directions_click', placement); return; }
     if (method !== 'whatsapp' && method !== 'call') return;
 
@@ -394,30 +407,20 @@ function trackDesignView() {
 /* Links marked data-static-label keep their own markup; the rest get the icon and a standard label. */
 function decorateWhatsAppLinks() {
   document.querySelectorAll('a[href*="wa.me/"]:not([data-static-label])').forEach(link => {
-    const isProductLink = link.classList.contains('product-whatsapp');
     let icon = link.querySelector('.whatsapp-icon');
     if (!icon) {
       icon = document.createElement('img');
       icon.className = 'whatsapp-icon';
-      icon.src = '/images/whatsapp-icon.png';
+      icon.src = '/images/whatsapp-icon.webp';
       icon.alt = '';
       icon.setAttribute('aria-hidden', 'true');
       icon.width = 24;
       icon.height = 24;
     }
-    if (isProductLink) {
-      const prefix = link.querySelector('.whatsapp-prefix') || document.createElement('span');
-      prefix.className = 'whatsapp-prefix';
-      prefix.textContent = 'Discuss on';
-      link.replaceChildren(prefix, icon);
-      const currentLabel = link.getAttribute('aria-label') || '';
-      link.setAttribute('aria-label', currentLabel.replace(/^Chat about this design on WhatsApp/i, 'Discuss this design on WhatsApp'));
-    } else {
-      const label = link.querySelector('.whatsapp-label') || document.createElement('span');
-      label.className = 'whatsapp-label';
-      label.textContent = 'WhatsApp';
-      link.replaceChildren(icon, label);
-    }
+    const label = link.querySelector('.whatsapp-label') || document.createElement('span');
+    label.className = 'whatsapp-label';
+    label.textContent = 'WhatsApp';
+    link.replaceChildren(icon, label);
     link.classList.add('whatsapp-link');
   });
 }

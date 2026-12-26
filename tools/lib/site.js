@@ -96,11 +96,16 @@ const whatsappUrl = message => `https://wa.me/${WA_NUMBER}?text=${encodeQueryVal
 const displayPhone = WA_NUMBER.startsWith('91') && WA_NUMBER.length === 12
   ? `+91 ${WA_NUMBER.slice(2, 7)} ${WA_NUMBER.slice(7)}`
   : `+${WA_NUMBER}`;
-const WA_ICON = '<img class="whatsapp-icon" src="/images/whatsapp-icon.png" alt="" aria-hidden="true" width="24" height="24">';
+const WA_ICON = '<img class="whatsapp-icon" src="/images/whatsapp-icon.webp" alt="" aria-hidden="true" width="24" height="24">';
+
+/* ------------------------------------------------------------------ trust points */
+
+/** The three promises shown beside enquiry buttons. Each restates /policies/: change both together. */
+const assurancesHtml = () => `<ul class="assurances" aria-label="How we protect your order"><li><strong>Price agreed first</strong> <span>You get a written quote, and pay nothing until you accept it.</span></li><li><strong>${esc(config.policy.advancePercent)}% to start</strong> <span>The balance is due only after we send you photos of the finished piece.</span></li><li><strong>Free fixes</strong> <span>If the work doesn't match the agreed design, tell us within ${esc(config.policy.reworkDays)} days of delivery.</span></li></ul>`;
 
 module.exports = {
   root, SITE, SKIP_DIRS, readJson, relPath, config, productIds, products,
   esc, rupees, jsonLd, plain, walk, setBlock, heroImageOf,
-  WA_NUMBER, encodeQueryValue, whatsappUrl, displayPhone, WA_ICON,
+  WA_NUMBER, encodeQueryValue, whatsappUrl, displayPhone, WA_ICON, assurancesHtml,
   LANG_PAIRS, urlPathOf, langOf, langPair,
 };

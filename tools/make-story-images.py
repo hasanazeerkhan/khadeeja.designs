@@ -6,7 +6,7 @@ Writes images/hero/:
   bridal-aari-blouse-hero_{480,768,1024,1280}w.webp  the finished blouse (home + bridal hero, story finish)
   bridal-aari-blouse-plain_{768,1024}w.webp          the same blouse with the embroidery taken away (silk only)
   bridal-aari-blouse-mask_{768,1024}w.png            0 silk, 128 gold thread work, 255 beads/pearls/stones
-home-motion.js stitches the story from these three. Pillow only.
+The site uses only the hero sizes; the plain and mask images belonged to an earlier homepage story. Pillow only.
 
 Tuned for the current photo (1536x1024 cut-out): the texture threshold in step 1 and the sleeve-hem
 rows in below_hem() would need checking for a different picture.

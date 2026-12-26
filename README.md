@@ -21,7 +21,8 @@ node tools/build.js --no-dist
 
 This runs `scripts/sync-meta.js`, `tools/sync-reply-window.js`, `tools/sync-site.js` (nav, footer,
 analytics, the single business JSON-LD, testimonials, product galleries, prices, FAQs, Product
-schema, the price-guide table), regenerates `sitemap.xml` (lastmod = last git commit) and
+schema, the price-guide table), regenerates `sitemap.xml` (lastmod = when the page's own content last
+changed; for blog posts, their `article:modified_time`) and
 `llms-full.txt`, then runs every checker. Commit the result. Netlify runs `node tools/build.js`,
 which does the same and publishes only public files from `dist/`. **Any checker error blocks the
 deploy**, and CI fails if the committed HTML is out of sync with the data files.
@@ -44,9 +45,9 @@ After adding a design or blog post, also run `python3 tools/make-og-images.py` t
 thumbnails (`<image stem>_240w.webp`), then build again so the product page uses them.
 
 To change the hero blouse photo, run `py tools/make-story-images.py <cut-out.png>` with a
-transparent-background PNG. It writes the hero sizes and the two extra images the homepage
-story draws from into `images/hero/`. The script is tuned to the current photo, so check the
-story on the homepage after swapping it.
+transparent-background PNG. It writes the hero sizes into `images/hero/` (and two extra images the
+site no longer uses). The homepage film ends on this photo and lines up with its centre-front
+medallion, so after swapping it, update `PHOTO` and `FLASHES` in `aari-film.js` and watch the film.
 
 To switch on ad tracking, put the IDs in `site-config.json → analytics.metaPixelId` and
 `analytics.gaMeasurementId`, then build. A small inline script in every page's head queues the
@@ -54,6 +55,9 @@ PageView and events immediately, then loads the Pixel, GA4 and Clarity scripts o
 first scroll, tap, pointer move or keypress. This keeps third-party scripts and cookies out of the
 page load (and out of Lighthouse), at the cost of not counting visitors who leave without
 interacting at all.
+
+SEO work done, measurements, open tasks and owner to-dos are in `SEO.md`. Tamil wording for review is in
+`TAMIL-REVIEW.md`.
 
 ## File structure
 
@@ -71,7 +75,8 @@ khadeeja-designs/
 ├── privacy/              Privacy policy (`index.html`)
 ├── design-your-aari-work-blouse/  Blouse design planner + colour chart (landing page)
 ├── shared.css            Design system - shared by all pages
-├── home.css, home-motion.js       Homepage only: the scroll story and the sideways design row
+├── home.css, home-motion.js       Homepage only: styles and the sideways design row
+├── aari-film.js                  Homepage only: the film of a motif being made
 ├── hero-3d.js            3D tilt for the hero blouse (home, bridal and Trichy pages)
 ├── planner.css, planner.js, aari-motif.js  The blouse planner
 ├── shared-nav.js         Browser behaviour only: mobile menu, gallery, reviews, tracking
@@ -84,7 +89,7 @@ khadeeja-designs/
 │       └── index.html   Published article
 │
 └── images/
-    ├── hero/             Hero blouse photo sizes + the plain/mask images the home story uses
+    ├── hero/             Hero blouse photo sizes (the plain/mask images are no longer used)
     ├── blog/             Cover images for blog posts
     └── portfolio/        Any additional portfolio images
 ```

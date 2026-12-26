@@ -327,7 +327,11 @@ nav {
 .related-guide a, .related-designs a { color: var(--gold-light); }
 .related-designs { margin-top: 36px; border-top: 1px solid var(--border); padding-top: 20px; }
 .related-designs h2 { font: 26px var(--serif); margin: 0 0 12px; }
-.related-designs ul { display: flex; flex-wrap: wrap; gap: 18px; list-style: none; font: 13px var(--sans); }
+.related-designs ul { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); gap: 14px; list-style: none; padding: 0; }
+.related-designs ul li a { display: block; text-decoration: none; }
+.related-designs img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius-card); }
+.related-designs strong { display: block; margin-top: 10px; color: var(--t1); font: 400 18px/1.2 var(--serif); }
+.related-designs span { color: var(--t3); font: 12px/1.6 var(--sans); }
 .product .old { display: none; }
 @media(max-width: 700px) {
   .whatsapp-float {
@@ -515,7 +519,7 @@ footer { border-top: 1px solid var(--border); padding: 40px 52px 32px; margin-to
 }
 
 @media (max-width: 899px) {
-  body.contact-page { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  body.contact-page, body:has(> .site-contact-bar) { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
   .contact-quick-links { display: none; }
   .mobile-contact-bar {
     position: fixed;
@@ -524,13 +528,15 @@ footer { border-top: 1px solid var(--border); padding: 40px 52px 32px; margin-to
     bottom: 0;
     left: 0;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
     gap: 10px;
     padding: 12px 20px max(12px, env(safe-area-inset-bottom));
     border-top: 1px solid var(--border);
     background: rgba(10,10,10,.97);
     box-shadow: 0 -8px 24px rgba(0,0,0,.35);
+    transition: transform .25s ease, visibility .25s;
   }
+  .mobile-contact-bar.is-away { transform: translateY(110%); visibility: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -673,4 +679,16 @@ footer { border-top: 1px solid var(--border); padding: 40px 52px 32px; margin-to
 /* Very narrow phones (320px): long button labels wrap instead of pushing the page sideways. */
 @media (max-width: 380px) {
   .button { white-space: normal; text-align: center; }
+}
+
+/* ── Trust points beside enquiry buttons (tools/lib/site.js → assurancesHtml) ── */
+.assurances {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px;
+  max-width: 1440px; margin: 0 auto; padding: 26px 52px; list-style: none;
+}
+.assurances li { padding-left: 14px; border-left: 1px solid var(--gold); color: var(--t2); font: 300 13px/1.6 var(--sans); }
+.assurances strong { display: block; color: var(--t1); font-weight: 500; }
+.product .assurances, .contact-right .assurances { grid-template-columns: 1fr; gap: 14px; margin: 22px 0 26px; padding: 0; }
+@media (max-width: 900px) {
+  .assurances { grid-template-columns: 1fr; gap: 16px; padding: 24px 20px; }
 }

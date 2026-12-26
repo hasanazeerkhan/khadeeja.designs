@@ -8,7 +8,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { root, SITE: siteUrl, productIds, products, heroImageOf, LANG_PAIRS, langPair } = require('./lib/site');
+const { root, SITE: siteUrl, productIds, products, relPath, heroImageOf, LANG_PAIRS, langPair } = require('./lib/site');
 
 const pageRoots = [
   '/',
@@ -37,22 +37,81 @@ function normalizeUrl(urlPath) {
   return `${siteUrl}${formatted}`;
 }
 
+/* ------------------------------------------------------------------ lastmod */
+
 /**
- * lastmod = the date of the last commit that touched the page (or its product.json), so Google
- * sees real content dates instead of the build date. Falls back to the file's mtime for
- * uncommitted files or shallow clones without history.
+ * lastmod = the date the page's own content last changed, so a sitewide rebuild (nav, footer, reviews,
+ * markup, image sizes) doesn't re-date every page:
+ *   - blog posts: their article:modified_time, the same date as the BlogPosting schema;
+ *   - other pages: the oldest commit since which the page's visible text and image alts are unchanged.
  */
-function latestDateFor(filePath, ...related) {
-  const files = [filePath, ...related].filter(file => fs.existsSync(file));
-  try {
-    const out = execFileSync('git', ['log', '-1', '--format=%cs', '--', ...files.map(f => path.relative(root, f))], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-    const dirty = execFileSync('git', ['status', '--porcelain', '--', ...files.map(f => path.relative(root, f))], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-    if (/^\d{4}-\d{2}-\d{2}$/.test(out) && !dirty) return out;
-  } catch {
-    /* not a git checkout: fall through */
+
+/** Generated blocks repeated across pages: a change here is not a change to the page itself. */
+const SHARED_BLOCKS = [
+  'site-[a-z-]+', 'thread-vine', 'testimonials', 'google-reviews', 'ordering-steps', 'trichy-steps',
+  'product-related', 'product-how-it-works', 'product-contact-[a-z-]+', 'contact-[a-z-]+',
+  'assurances', 'hero-proof', 'site-contact-bar',
+].join('|');
+const sharedBlock = new RegExp(`<!-- (${SHARED_BLOCKS}):start -->[\\s\\S]*?<!-- \\1:end -->`, 'g');
+
+/** The page's own words: body text and image alts, without shared blocks, markup or whitespace. */
+function contentOf(html) {
+  return html
+    .replace(/<head\b[\s\S]*?<\/head>/i, '')
+    .replace(sharedBlock, '')
+    .replace(/<(script|style|svg|nav|footer)\b[\s\S]*?<\/\1>/gi, '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<img\b[^>]*?\balt="([^"]*)"[^>]*>/gi, '$1')
+    .replace(/<[^>]+>/g, '')
+    .replace(/\s+/g, '');
+}
+
+const git = (args, input) => execFileSync('git', args, { cwd: root, input, maxBuffer: 1 << 28, stdio: ['pipe', 'pipe', 'ignore'] });
+
+/** Contents of many "<commit>:<path>" objects in one git call (null where the file doesn't exist). */
+function readObjects(specs) {
+  const out = git(['cat-file', '--batch'], `${specs.join('\n')}\n`);
+  let at = 0;
+  return specs.map(() => {
+    const eol = out.indexOf(10, at);
+    const header = out.toString('utf8', at, eol);
+    at = eol + 1;
+    const size = (header.match(/ blob (\d+)$/) || [])[1];
+    if (size === undefined) return null;
+    const text = out.toString('utf8', at, at + Number(size));
+    at += Number(size) + 1;
+    return text;
+  });
+}
+
+const now = new Date();
+const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+
+/** Without full history (no git, shallow clone) keep the dates already in the committed sitemap. */
+const hasHistory = (() => {
+  try { return git(['rev-parse', '--is-shallow-repository']).toString().trim() === 'false'; } catch { return false; }
+})();
+const sitemapFile = path.join(root, 'sitemap.xml');
+const previousDates = new Map(fs.existsSync(sitemapFile)
+  ? [...fs.readFileSync(sitemapFile, 'utf8').matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].map(m => [m[1], m[2]])
+  : []);
+
+function lastmodFor(file, loc) {
+  const html = fs.readFileSync(file, 'utf8');
+  const modified = (html.match(/<meta property="article:modified_time" content="(\d{4}-\d{2}-\d{2})/) || [])[1];
+  if (modified) return modified;
+  if (!hasHistory) return previousDates.get(loc) || today;
+
+  const rel = relPath(file);
+  const commits = git(['log', '--format=%H %cs', '--', rel]).toString().trim().split('\n').filter(Boolean).map(line => line.split(' '));
+  const versions = readObjects(commits.map(([hash]) => `${hash}:${rel}`));
+  const current = contentOf(html);
+  let date = today; // new page, or content edited but not committed yet
+  for (let i = 0; i < commits.length; i++) {
+    if (versions[i] === null || contentOf(versions[i]) !== current) break;
+    date = commits[i][1];
   }
-  const newest = Math.max(...files.map(file => fs.statSync(file).mtimeMs));
-  return new Date(newest).toISOString().slice(0, 10);
+  return date;
 }
 
 /** Image sitemap entries: every image listed for the page (design photos, blog hero). */
@@ -95,7 +154,7 @@ function collectProductUrls() {
 
       return {
         loc: normalizeUrl(`/explore/designs/${id}/`),
-        lastmod: latestDateFor(pagePath, path.join(productDir, 'product.json')),
+        lastmod: lastmodFor(pagePath, normalizeUrl(`/explore/designs/${id}/`)),
         images,
       };
     })
@@ -117,7 +176,7 @@ function collectBlogUrls() {
       const hero = heroImageOf(html);
       return {
         loc: normalizeUrl(`/blog/${entry.name}/`),
-        lastmod: latestDateFor(pagePath),
+        lastmod: lastmodFor(pagePath, normalizeUrl(`/blog/${entry.name}/`)),
         images: hero ? [`/blog/${entry.name}/${hero}`] : [],
       };
     })
@@ -140,7 +199,7 @@ function collectPages() {
     }
     return {
       loc: normalizeUrl(pagePath),
-      lastmod: latestDateFor(file),
+      lastmod: lastmodFor(file, normalizeUrl(pagePath)),
       images,
     };
   }).filter(Boolean);

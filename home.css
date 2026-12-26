@@ -30,114 +30,63 @@
 }
 @keyframes kd-cue { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(100%); } }
 
-/* ── THE MAKING: pinned story (static fallback first) ── */
+/* ── THE MAKING: a film of one medallion being made (aari-film.js). Without it: the photo and the steps ── */
 .making {
   position: relative; overflow-x: clip; border-top: 1px solid var(--border);
   background: radial-gradient(ellipse at 70% 40%, rgba(184,134,11,.09), transparent 55%), var(--black);
 }
 .making__stage {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-areas: "intro visual" "steps visual";
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-areas: "intro visual" "steps visual"; grid-template-rows: auto 1fr;
   align-items: center; column-gap: 72px;
-  max-width: 1440px; margin: 0 auto; padding: 60px 52px 64px;
+  max-width: 1440px; margin: 0 auto; padding: 68px 52px 72px;
 }
 .making__intro { grid-area: intro; align-self: end; }
 .making__intro h2 { margin: 0; font: 300 clamp(30px, 3.4vw, 46px)/1.1 var(--serif); letter-spacing: -.01em; }
 .making__intro h2 em { color: var(--gold-light); }
 .making__lede { max-width: 460px; margin-top: 16px; color: var(--t2); font: 300 14px/1.8 var(--sans); }
-.making__steps { grid-area: steps; align-self: start; list-style: none; margin-top: 32px; display: grid; gap: 22px; }
-.making__step { padding-left: 18px; border-left: 1px solid var(--border-mid); }
+.making__steps { grid-area: steps; align-self: start; list-style: none; margin-top: 26px; display: grid; gap: 6px; }
+.making__step { padding: 10px 0 10px 18px; border-left: 1px solid var(--border-mid); }
 .making__step-num { display: block; color: var(--gold); font: 10px var(--sans); letter-spacing: .16em; text-transform: uppercase; }
-.making__step h3 { margin: 6px 0 8px; font: 400 24px/1.2 var(--serif); }
-.making__step p { max-width: 440px; color: var(--t2); font: 300 14px/1.8 var(--sans); }
+.making__step h3 { margin: 6px 0 6px; font: 400 23px/1.2 var(--serif); }
+.making__step p { max-width: 440px; color: var(--t2); font: 300 14px/1.75 var(--sans); }
 
-.making__visual {
-  grid-area: visual; position: relative; width: 100%; max-width: 640px; justify-self: center;
-  aspect-ratio: 5 / 4; isolation: isolate; perspective: 1100px; perspective-origin: 50% 25%;
+.making__visual { grid-area: visual; width: 100%; max-width: min(640px, calc(100svh - 170px)); justify-self: center; }
+.making__screen {
+  position: relative; overflow: hidden; aspect-ratio: 1; border: 1px solid var(--border-mid); border-radius: var(--radius-feature);
+  background: radial-gradient(circle at 50% 50%, #33250f, #171109 50%, #0b0a08);
 }
-/* No box: the blouse floats on the section in a warm gold glow, like the hero */
-.making__visual::before {
-  content: ""; position: absolute; inset: -4% -10%; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(ellipse 46% 40% at 50% 50%, rgba(232,184,64,.26), rgba(212,160,23,.08) 55%, transparent 72%),
-    radial-gradient(ellipse 30% 24% at 50% 52%, rgba(255,226,160,.10), transparent 70%);
+.making__photo, .making__film { position: absolute; inset: 0; width: 100%; height: 100%; }
+.making__photo { object-fit: contain; }
+.making__film { opacity: 0; transition: opacity .4s; }
+.film-ready .making__film { opacity: 1; }
+.film-ready .making__photo { visibility: hidden; }
+.making__label { display: none; }
+.film-ready .making__label {
+  position: absolute; left: 14px; bottom: 14px; display: flex; align-items: center; min-height: 36px; margin: 0; padding: 0 14px;
+  border-radius: 999px; background: rgba(10,9,7,.78); color: #fff; font: 13px/1.2 var(--sans);
 }
-/* The blouse (photo and stitching canvas share one 3:2 box) sits in the middle */
-.making__piece { position: absolute; left: 0; top: 50%; width: 100%; aspect-ratio: 3 / 2; transform: translateY(-50%); }
-.making__motif, .making__photo { position: absolute; inset: 0; width: 100%; height: 100%; }
-.making__floor { display: none; }
-.making__motif { display: none; }
-.making__photo { object-fit: contain; filter: drop-shadow(0 14px 28px rgba(0,0,0,.5)); }
-.making__progress, .making__label { display: none; }
+.making__toggle {
+  position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 1px solid rgba(255,255,255,.28); border-radius: 50%; background: rgba(10,9,7,.78); color: #fff; cursor: pointer;
+}
+.making__toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.making__progress { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.making__progress button { height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.making__progress button span { display: block; height: 3px; border-radius: 3px; overflow: hidden; background: rgba(255,255,255,.2); }
+.making__progress button i { display: block; height: 100%; background: var(--gold-light); transform-origin: left; transform: scaleX(var(--fill, 0)); }
+.making__progress button:hover span { background: rgba(255,255,255,.38); }
+.making__toggle:focus-visible, .making__progress button:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
 
-/* Pinned version. home-motion.js draws the canvas from the scroll position and sets --reveal (0 → 1),
-   data-step on the section and the caption text in .making__label. */
-.motion-ready .making { height: 560vh; height: 560svh; }
-.motion-ready .making__stage {
-  position: sticky; top: var(--nav-h, 72px);
-  height: calc(100vh - var(--nav-h, 72px)); height: calc(100svh - var(--nav-h, 72px));
-  padding-top: 32px; padding-bottom: 32px;
-}
-.motion-ready .making__motif { display: block; opacity: calc(1 - var(--reveal, 0)); filter: drop-shadow(0 14px 28px rgba(0,0,0,.5)); }
-/* Finish: the stitched canvas hands over to the crisp photo, and a band of light passes over it */
-.motion-ready .making__photo { opacity: var(--reveal, 0); }
-/* The light sweep is masked to the blouse itself, so it never shows as a box */
-.motion-ready .making__piece::after {
-  content: ""; position: absolute; inset: 0;
-  pointer-events: none; z-index: 1;
-  background: linear-gradient(105deg, transparent 40%, rgba(255,240,200,.55) 50%, transparent 60%) no-repeat;
-  background-size: 300% 100%;
-  background-position: calc(100% - var(--reveal, 0) * 100%) 0;
-  -webkit-mask: url(/images/hero/bridal-aari-blouse-hero_768w.webp) center / contain no-repeat;
-  mask: url(/images/hero/bridal-aari-blouse-hero_768w.webp) center / contain no-repeat;
-  opacity: calc(var(--reveal, 0) * (1 - var(--reveal, 0)) * 4);
-}
-/* The glow warms up as the blouse is finished */
-.motion-ready .making__visual::before { opacity: calc(.75 + var(--reveal, 0) * .25); animation: kd-making-glow 6s ease-in-out infinite; }
-@keyframes kd-making-glow { 50% { transform: scale(1.06); } }
-/* Depth: home-motion.js tilts the piece in 3D (--rx, --ry, --tz). The silk starts flat on the cutting
-   table, stands up as it is sewn, then turns slowly while it is embroidered. --lift moves the floor shadow. */
-.motion-ready .making__piece {
-  transform-origin: 50% 72%; will-change: transform;
-  transform: translateY(-50%) translateZ(var(--tz, 0px)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform .18s ease-out;
-}
-.motion-ready .making__floor {
-  display: block; position: absolute; left: 14%; right: 14%; top: 76%; height: 12%; z-index: -1; pointer-events: none;
-  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(0,0,0,.6), rgba(0,0,0,.25) 55%, transparent 75%);
-  opacity: calc(.35 + var(--lift, 0) * .5);
-  transform: scaleX(calc(1.15 - var(--lift, 0) * .25)) translateY(calc(var(--lift, 0) * 10px));
-  filter: blur(calc(4px + var(--lift, 0) * 6px));
-}
-.motion-ready .making__visual { max-width: min(640px, calc((100svh - var(--nav-h, 72px) - 64px) * 1.25)); }
-.motion-ready .making__steps { position: relative; display: grid; gap: 0; margin-top: 36px; }
-.motion-ready .making__step {
-  grid-area: 1 / 1; opacity: 0; transform: translateY(18px);
-  transition: opacity .45s ease, transform .45s ease; border-left-color: var(--gold);
-}
-.motion-ready .making[data-step="1"] .making__step:nth-child(1),
-.motion-ready .making[data-step="2"] .making__step:nth-child(2),
-.motion-ready .making[data-step="3"] .making__step:nth-child(3),
-.motion-ready .making[data-step="4"] .making__step:nth-child(4) { opacity: 1; transform: none; }
-.motion-ready .making__progress {
-  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 2;
-  display: flex; gap: 6px;
-}
-.motion-ready .making__label:not(:empty) {
-  position: absolute; left: 50%; top: 18px; transform: translateX(-50%); z-index: 2; display: block; margin: 0;
-  padding: 6px 14px; border: 1px solid rgba(201,168,76,.28); border-radius: 999px; background: rgba(13,12,10,.72);
-  color: var(--gold-light); font: 10px/1.2 var(--sans); letter-spacing: .16em; text-transform: uppercase; white-space: nowrap;
-}
-.making__progress span { width: 22px; height: 2px; border-radius: 2px; background: rgba(255,255,255,.22); transition: background .3s, width .3s; }
-.making[data-step="1"] .making__progress span:nth-child(-n+1),
-.making[data-step="2"] .making__progress span:nth-child(-n+2),
-.making[data-step="3"] .making__progress span:nth-child(-n+3),
-.making[data-step="4"] .making__progress span:nth-child(-n+4) { background: var(--gold-light); }
-.making[data-step="1"] .making__progress span:nth-child(1),
-.making[data-step="2"] .making__progress span:nth-child(2),
-.making[data-step="3"] .making__progress span:nth-child(3),
-.making[data-step="4"] .making__progress span:nth-child(4) { width: 36px; }
-
+/* While the film runs, only the step it is showing appears. All four share one place, so the page never
+   jumps; the old text leaves before the new text arrives. */
+.film-ready .making__stage { grid-template-rows: 1fr 1fr; }
+.film-ready .making__steps { gap: 0; }
+.film-ready .making__step { grid-area: 1 / 1; align-self: start; opacity: 0; border-left-color: var(--gold-light); transition: opacity .2s; }
+.film-ready[data-step="1"] .making__step:nth-child(1),
+.film-ready[data-step="2"] .making__step:nth-child(2),
+.film-ready[data-step="3"] .making__step:nth-child(3),
+.film-ready[data-step="4"] .making__step:nth-child(4) { opacity: 1; transition: opacity .4s .2s; }
 
 /* ── SELECTED DESIGNS: horizontal gallery ── */
 .home-gallery { border-top: 1px solid var(--border); background-image: var(--gold-glow); }
@@ -229,20 +178,13 @@
   .hero-thread { width: 130%; left: -15%; bottom: -6px; opacity: .4; }
   .scroll-cue { margin-top: 22px; }
   .making__stage {
-    grid-template-columns: 1fr; grid-template-areas: "intro" "visual" "steps";
-    padding: 44px 20px 48px; row-gap: 24px;
+    grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "visual" "steps"; grid-template-rows: none;
+    padding: 44px 20px 48px; row-gap: 22px;
   }
-  .making__steps { margin-top: 0; }
-  .motion-ready .making__stage {
-    align-content: center; row-gap: 16px; padding-top: 16px; padding-bottom: 20px;
-  }
-  .motion-ready .making__intro h2 { font-size: 26px; }
-  .motion-ready .making__lede { display: none; }
-  .motion-ready .making__visual { max-width: min(92vw, calc((100svh - var(--nav-h, 72px) - 280px) * 1.25)); }
-  .motion-ready .making__steps { margin-top: 0; min-height: 150px; }
-  .making__step h3 { font-size: 21px; }
-  .making__step p { font-size: 13px; }
-  .motion-ready .making__label:not(:empty) { top: -2px; }
+  .film-ready .making__stage { grid-template-rows: none; }
+  .making__steps { margin-top: 0; gap: 22px; }
+  .making__step { padding-block: 0; }
+  .film-ready .making__steps { gap: 0; margin-top: -14px; }
 }
 
 /* ── PLAN YOUR BLOUSE teaser (the planner itself lives on /design-your-aari-work-blouse/) ── */
@@ -262,7 +204,7 @@
 @media (max-width: 900px) {
   .plan-teaser { grid-template-columns: 1fr; gap: 28px; padding: 44px 20px 50px; }
   .plan-teaser h2 { font-size: 28px; }
-  .plan-teaser .button { width: 100%; }
+  .plan-teaser .button { width: 100%; justify-content: center; text-align: center; }
   .plan-teaser__swatches { grid-template-columns: repeat(9, 1fr); gap: 6px; order: -1; }
   .plan-teaser__swatches i { width: 100%; height: auto; aspect-ratio: 1; }
 }
@@ -271,3 +213,8 @@
 @media (max-width: 600px) {
   .home-gallery .home-featured-heading { flex-direction: column; align-items: flex-start; gap: 10px; }
 }
+
+/* ── Price on gallery cards, rating beside the hero buttons ── */
+.gallery-card__price { display: block; margin-top: 4px; color: var(--t2); font: 12px var(--sans); }
+.gallery-card__price > span { color: var(--t1); font-weight: 500; }
+.hero-reply a { color: var(--gold-light); white-space: nowrap; }

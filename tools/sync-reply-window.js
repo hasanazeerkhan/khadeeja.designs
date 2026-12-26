@@ -4,7 +4,7 @@
  *
  *   <span data-reply-window>, <span data-studio-hours>   text from site-config.json (marked -static once written)
  *   contact-quick-links, contact-mobile-bar             WhatsApp + Call on the contact page
- *   product-contact-actions, product-contact-bar        "Make It Yours", WhatsApp + Call on each design page
+ *   product-contact-actions, product-contact-bar        quote on WhatsApp, enquiry form, trust points + Call on each design page
  *
  * Usage: node tools/sync-reply-window.js   (run before sync-site.js; tools/build.js does this)
  */
@@ -12,7 +12,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {
-  root, SITE, config, productIds, products, esc, WA_NUMBER: whatsappNumber, whatsappUrl, displayPhone, WA_ICON,
+  root, SITE, config, productIds, products, esc, WA_NUMBER: whatsappNumber, whatsappUrl, displayPhone, WA_ICON, rupees, assurancesHtml,
 } = require('./lib/site');
 
 for (const key of ['replyWindow', 'studioHours']) {
@@ -48,7 +48,7 @@ function syncContactLinks() {
   if (markedBlock.test(html)) {
     html = html.replace(markedBlock, links);
   } else {
-    const heading = '<h2 class="form-heading">Send your <em>enquiry.</em></h2>';
+    const heading = '<h2 class="form-heading">Get your <em>quote.</em></h2>';
     if (!html.includes(heading)) {
       throw new Error(`Could not find the enquiry heading in ${filePath}.`);
     }
@@ -109,14 +109,16 @@ function syncProductContactMarkup(productId, product) {
   if (!title) throw new Error(`product.json must define a title for ${productId}.`);
 
   const pageUrl = `${SITE}/explore/designs/${productId}/`;
-  const message = `Hi Khadeeja Designs, I'm interested in ${title} (${pageUrl})`;
+  // Blank lines to fill in: the three things the studio needs before it can quote.
+  const message = `Hi Khadeeja Designs, I'd like a quote for ${title} (${rupees(product.price)}).\n${pageUrl}\n\nEvent date: \nMy city: \nMy saree photo: `;
   const escapedTitle = esc(title);
   const actions = `<!-- product-contact-actions:start -->
-<div class="product-actions" role="group" aria-label="Enquiry options">
-  <a class="cta" href="/contact/#id=${encodeURIComponent(productId)}" aria-label="Make the ${escapedTitle} design yours">Make It Yours</a>
-  <a class="button button--ghost product-whatsapp whatsapp-link" href="${esc(whatsappUrl(message))}" aria-label="Discuss the ${escapedTitle} design on WhatsApp" data-contact-method="whatsapp"><span class="whatsapp-prefix">Discuss on</span>${WA_ICON}</a>
+<div class="product-actions" data-own-cta role="group" aria-label="Enquiry options">
+  <a class="button button--gold product-quote whatsapp-link" href="${esc(whatsappUrl(message))}" aria-label="Get my quote on WhatsApp for ${escapedTitle}" data-contact-method="whatsapp" data-placement="product" data-static-label>${WA_ICON}<span>Get my quote on WhatsApp</span></a>
+  <a class="button button--ghost product-enquire" href="/contact/#id=${encodeURIComponent(productId)}" aria-label="Use the enquiry form for ${escapedTitle}">Use the enquiry form</a>
 </div>
 <p class="reply-window-note">We reply within <span data-reply-window-static>${replyWindow}</span>.</p>
+${assurancesHtml()}
 <!-- product-contact-actions:end -->`;
   // The reply note now sits under the buttons, inside the block above; drop the old copy that sat above them.
   html = html.replace(/<p class="copy reply-window-note">[\s\S]*?<\/p>/g, '');
@@ -124,11 +126,7 @@ function syncProductContactMarkup(productId, product) {
   if (actionsBlock.test(html)) {
     html = html.replace(actionsBlock, actions);
   } else {
-    const oldCta = `<a class="cta" href="/contact/#id=${productId}">Make It Yours →</a>`;
-    if (!html.includes(oldCta)) {
-      throw new Error(`Could not find the static Make It Yours link in ${filePath}.`);
-    }
-    html = html.replace(oldCta, actions);
+    throw new Error(`Could not find the product-contact-actions block in ${filePath}.`);
   }
 
   if (!/<body\b[^>]*\bclass="[^"]*\bproduct-page\b/i.test(html)) {
@@ -137,7 +135,7 @@ function syncProductContactMarkup(productId, product) {
   }
 
   const phoneLink = `<a class="button button--ghost product-contact-bar__call" href="tel:+${whatsappNumber}" aria-label="Call Khadeeja Designs at ${displayPhone}" data-contact-method="call">Call</a>`;
-  const whatsappLink = `<a class="button button--gold product-contact-bar__whatsapp mobile-contact-bar__whatsapp whatsapp-link" href="${esc(whatsappUrl(message))}" aria-label="Discuss the ${escapedTitle} design on WhatsApp" data-contact-method="whatsapp"><span class="whatsapp-label">WhatsApp</span></a>`;
+  const whatsappLink = `<a class="button button--gold product-contact-bar__whatsapp mobile-contact-bar__whatsapp whatsapp-link" href="${esc(whatsappUrl(message))}" aria-label="Get my quote for ${escapedTitle} on WhatsApp" data-contact-method="whatsapp" data-placement="sticky" data-static-label>${WA_ICON}<span>Get my quote</span></a>`;
   const contactBar = `<!-- product-contact-bar:start -->
 <div class="product-contact-bar mobile-contact-bar" role="group" aria-label="Contact Khadeeja Designs about this design">
   ${whatsappLink}

@@ -74,6 +74,8 @@
   const value = name => form.querySelector(`input[name="${name}"]:checked`);
   let first = true;
 
+  const barLink = document.querySelector('.site-contact-bar .mobile-contact-bar__whatsapp');
+
   function render() {
     const saree = value('saree');
     const thread = value('thread');
@@ -120,6 +122,7 @@
       ...(timeline ? [`Event date: ${formatDate(timeline.event)}`] : []),
       'Here is my saree photo:',
     ].join('\n'));
+    if (barLink) barLink.href = send.href;   // the phone bar sends the same plan
     first = false;
   }
 
